@@ -186,4 +186,6 @@ Hoodwink separates simulation from rendering through a thread-safe **Engine / UI
 
 This unofficial project is unaffiliated with Rockstar Games, Take-Two Interactive or the VISE team.
 
-The [VISE MIT license](third_party/vise/LICENSE) covers the bundled SDK. No first-party license is specified for Hoodwink.
+Hoodwink's original code is available under the [MIT License](LICENSE). The bundled VISE SDK retains its [own MIT license](third_party/vise/LICENSE).
+
+The Hoodwink license grants no rights to game assets, third-party artwork or trademarks, or the preview images and mockups in [docs/images](docs/images/).
