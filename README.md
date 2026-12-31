@@ -101,6 +101,7 @@ Hoodwink targets **GTA VI `1.0.2.1`** on Windows x64 in offline story mode. Othe
 | --- | --- |
 | [VISE](https://github.com/letilav0/VISE) | Install the runtime separately. Enable native plugins and Luau for the [phone companion](scripts/hoodwink_phone.luau). |
 | Launcher | Check for flat VISE plugin support. Compatibility with Tequila, VODKA or LARP depends on the runner and its configuration. |
+| [Money Uncap](https://github.com/bubb4rd/gta-vi-mods/tree/main/mods/money-uncap) *(optional, recommended)* | Helper plugin from my [gta-vi-mods](https://github.com/bubb4rd/gta-vi-mods) repo that lifts the BuckMe cash cap for big trade payouts. |
 
 ---
 
@@ -112,6 +113,16 @@ Hoodwink targets **GTA VI `1.0.2.1`** on Windows x64 in offline story mode. Othe
 4. In offline story mode, press **F6** for the phone or **F7** for the desk. If neither opens, check the runner log for plugin loading errors and confirm the paths above.
 
 The staged files use the flat layout. The separate Tequila helper requires a privately assembled package with a manifest and artwork. It updates both Classic and Native installations and creates a ZIP that can include local images. Keep that ZIP private pending a separate review.
+
+### Recommended Helper: Money Uncap
+
+GTA VI caps how much cash your BuckMe account can hold, especially early in the story. If a big options win or stock payout pushes you past that cap, Hoodwink holds the overflow safely until room opens up, so you won't lose money.
+
+Still, Hoodwink works much better when large trades can settle straight into BuckMe without hitting a ceiling. For the best experience, pair it with **[Money Uncap](https://github.com/bubb4rd/gta-vi-mods/tree/main/mods/money-uncap)** from my **[gta-vi-mods](https://github.com/bubb4rd/gta-vi-mods)** repo:
+
+- Raises protagonist BuckMe Bank, Wallet, and Stash limits (up to **$1B** across four unlocked bank tiers) so full payouts land in your account right away.
+- Leaves the vanilla **$2M Offshore Invest** story goal untouched, and turns on `Protect Saved Balances` by default so large balances aren't clamped on save load.
+- Completely optional and opt-in (`Remove Money Cap` starts off until you toggle it on in `vise-menu.asi` or `money_uncap.json`).
 
 ---
 
