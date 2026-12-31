@@ -94,7 +94,11 @@ int main()
     using namespace hoodwink;
     const std::filesystem::path root = HOODWINK_SOURCE_DIR;
     const std::filesystem::path cfg_dir = root / "config";
-    const std::filesystem::path logos_dir = root / "assets" / "logos";
+#ifdef _WIN32
+    const auto logos_dir = std::filesystem::path(HOODWINK_FIXTURE_DIR) / "logos";
+#else
+    const auto logos_dir = root / "assets" / "logos";
+#endif
     const std::filesystem::path save_path = std::filesystem::temp_directory_path() / "hoodwink_ui_test_save.json";
     std::error_code ec;
     std::filesystem::remove(save_path, ec);
@@ -112,8 +116,11 @@ int main()
     HoodwinkOverlay overlay;
     const size_t n_logos = overlay.initialize(logos_dir);
 #ifdef _WIN32
-    check(n_logos >= 30, "all 30 normalized PNG brand + Hoodwink logos loaded via WIC");
+    check(n_logos >= 30, "PNG fixtures loaded via WIC");
     {
+        const auto snapshot = engine.snapshot();
+        for (const auto& ticker : snapshot->tickers)
+            check(overlay.logo_atlas().has_image(ticker.symbol), "ticker fixture loaded");
         LogoAtlas verify_atlas;
         check(verify_atlas.load_png_file("HOODWINK", logos_dir / "HOODWINK.png"), "HOODWINK.png loads");
         const auto* hw = verify_atlas.find_image("HOODWINK");
@@ -208,7 +215,7 @@ int main()
     overlay.render(ext_draw, engine, &idle_input);
 #ifdef _WIN32
     check(overlay.using_mosaic_logos(), "External D3D11 overlay activates real PNG 2D mosaic fallback");
-    check(ext_cd.rects >= 500, "2D mosaic draws real extracted GTA VI company logos via draw_rect");
+    check(ext_cd.rects >= 500, "2D mosaic draws synthetic company logos via draw_rect");
 #endif
 
     // 5) Multi-method scrolling on Markets across all 28 companies (#6)

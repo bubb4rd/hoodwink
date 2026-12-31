@@ -109,42 +109,17 @@ set_target_properties(hoodwink PROPERTIES
     CXX_EXTENSIONS OFF
     PREFIX ""
     SUFFIX "${_plugin_suffix}"
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/package/plugins"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/package/plugins"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/runtime/plugins"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/runtime/plugins"
 )
 
-# Auto-stage built .asi, config JSONs, scripts, and assets into both build/package/ and packages/hoodwink/
-add_custom_command(TARGET hoodwink POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/package/config"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/package/assets"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/package/scripts"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/config"
-        "${CMAKE_CURRENT_BINARY_DIR}/package/config"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/assets"
-        "${CMAKE_CURRENT_BINARY_DIR}/package/assets"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/scripts"
-        "${CMAKE_CURRENT_BINARY_DIR}/package/scripts"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/packages/hoodwink/plugins"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/packages/hoodwink/config"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/packages/hoodwink/assets"
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/packages/hoodwink/scripts"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "$<TARGET_FILE:hoodwink>"
-        "${CMAKE_CURRENT_SOURCE_DIR}/packages/hoodwink/plugins/$<TARGET_FILE_NAME:hoodwink>"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/config"
-        "${CMAKE_CURRENT_SOURCE_DIR}/packages/hoodwink/config"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/assets"
-        "${CMAKE_CURRENT_SOURCE_DIR}/packages/hoodwink/assets"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/scripts"
-        "${CMAKE_CURRENT_SOURCE_DIR}/packages/hoodwink/scripts"
-    COMMENT "Staging hoodwink plugin, hot-reloadable JSON configs, phone script, and assets"
-)
+# Keep smoke-test diagnostics and local overrides out of the install tree.
+install(TARGETS hoodwink LIBRARY DESTINATION plugins RUNTIME DESTINATION plugins)
+install(FILES config/hoodwink.json config/market_catalog.json
+              config/world_catalysts.json config/event_thumbnails.json
+        DESTINATION plugins/hoodwink/config)
+install(FILES scripts/hoodwink_phone.luau DESTINATION scripts)
+install(FILES third_party/vise/LICENSE DESTINATION third_party/vise)
 
 function(hoodwink_apply_warnings tgt)
     if(MSVC)
@@ -209,6 +184,16 @@ if(BUILD_TESTING)
     add_test(NAME track123_regression_tests COMMAND track123_regression_tests)
 
     if(WIN32)
+        configure_file(config/event_thumbnails.json ui-fixtures/config/event_thumbnails.json COPYONLY)
+        add_test(NAME ui_fixture_setup COMMAND powershell.exe -NoProfile -NonInteractive
+            -ExecutionPolicy Bypass -File "${CMAKE_CURRENT_SOURCE_DIR}/tests/ui_fixtures.ps1"
+            "${CMAKE_CURRENT_BINARY_DIR}/ui-fixtures/assets"
+            "${CMAKE_CURRENT_SOURCE_DIR}/config/market_catalog.json")
+        set_tests_properties(ui_fixture_setup PROPERTIES FIXTURES_SETUP ui_images)
+        set_tests_properties(ui_overlay_tests PROPERTIES FIXTURES_REQUIRED ui_images)
+        target_compile_definitions(ui_overlay_tests PRIVATE
+            HOODWINK_FIXTURE_DIR="${CMAKE_CURRENT_BINARY_DIR}/ui-fixtures/assets")
+
         add_executable(ui_preview_render tools/ui_preview_render.cpp)
         target_link_libraries(ui_preview_render PRIVATE hoodwink_ui gdiplus)
         target_compile_features(ui_preview_render PRIVATE cxx_std_20)
