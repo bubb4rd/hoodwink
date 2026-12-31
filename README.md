@@ -13,7 +13,7 @@ A live stock market, options, and insider-trading mod for offline Grand Theft Au
 [![Mode](https://img.shields.io/badge/Mode-Offline%20Story-1F2937?style=flat-square&labelColor=0D1117)](#compatibility)
 [![Controls](https://img.shields.io/badge/Input-DualSense%20%7C%20Xbox%20%7C%20KB%26M-1F2937?style=flat-square&labelColor=0D1117)](#controls)
 
-[Preview](#in-game-preview) • [Plan. Hit. Profit.](#plan-hit-profit) • [Compatibility](#compatibility) • [Installation](#installation) • [Controls](#controls) • [For Developers](#for-developers)
+[Preview](#in-game-preview) • [Plan. Hit. Profit.](#plan-hit-profit) • [Compatibility](#compatibility) • [Installation](#installation) • [Controls](#controls) • [For Developers](#for-developers) • [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -186,4 +186,6 @@ Hoodwink separates simulation from rendering through a thread-safe **Engine / UI
 
 This unofficial project is unaffiliated with Rockstar Games, Take-Two Interactive or the VISE team.
 
-The [VISE MIT license](third_party/vise/LICENSE) covers the bundled SDK. No first-party license is specified for Hoodwink.
+Hoodwink's original code is available under the [MIT License](LICENSE). The bundled VISE SDK retains its [own MIT license](third_party/vise/LICENSE).
+
+The Hoodwink license grants no rights to game assets, third-party artwork or trademarks, or the preview images and mockups in [docs/images](docs/images/).
