@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "base_dir": "assets/events",
+  "night_hours": {
+    "start": 19,
+    "end": 6
+  },
+  "resolution_order": [
+    "ticker_event",
+    "poi_kind_event",
+    "catalyst_kind",
+    "default"
+  ],
+  "ticker_event": {
+    "RON:Explosion": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "RON:Fire": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "RON:VehicleWreck": {
+      "day": "highway_freight_pileup.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "RON:Patronage": {
+      "day": "ltd_station_busy.jpg"
+    },
+    "LTD:Explosion": {
+      "day": "ltd_station_fire.jpg"
+    },
+    "LTD:Fire": {
+      "day": "ltd_station_fire.jpg"
+    },
+    "LTD:Patronage": {
+      "day": "ltd_station_busy.jpg"
+    },
+    "LTD:AmbientNews": {
+      "day": "ltd_station_busy.jpg"
+    },
+    "XRO:Explosion": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "XRO:Fire": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "XRO:VehicleWreck": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "GLO:Explosion": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "GLO:Fire": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "GLO:VehicleWreck": {
+      "day": "highway_freight_pileup.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "ACL:Explosion": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "ACL:Fire": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "ACL:VehicleWreck": {
+      "day": "highway_freight_pileup.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "FLC:Robbery": {
+      "day": "fleeca_bank_heist.jpg",
+      "night": "fleeca_heist_night.jpg"
+    },
+    "FLC:Explosion": {
+      "day": "fleeca_bank_heist.jpg",
+      "night": "fleeca_heist_night.jpg"
+    },
+    "GRP:VehicleWreck": {
+      "day": "gruppe_sechs_hit.jpg"
+    },
+    "GRP:VehicleHijack": {
+      "day": "gruppe_sechs_hit.jpg"
+    },
+    "GRP:Robbery": {
+      "day": "gruppe_sechs_hit.jpg"
+    },
+    "BVS:VehicleWreck": {
+      "day": "gruppe_sechs_hit.jpg"
+    },
+    "BVS:VehicleHijack": {
+      "day": "gruppe_sechs_hit.jpg"
+    },
+    "BVS:Explosion": {
+      "day": "gruppe_sechs_hit.jpg"
+    },
+    "GP:VehicleWreck": {
+      "day": "gopostal_van_wreck.jpg"
+    },
+    "GP:VehicleHijack": {
+      "day": "gopostal_van_wreck.jpg"
+    },
+    "DTH:VehicleWreck": {
+      "day": "gopostal_van_wreck.jpg"
+    },
+    "DTH:VehicleHijack": {
+      "day": "gopostal_van_wreck.jpg"
+    },
+    "DTH:Explosion": {
+      "day": "bilgeco_port_fire.jpg"
+    },
+    "GEN:VehicleWreck": {
+      "day": "highway_freight_pileup.jpg"
+    },
+    "HVY:VehicleWreck": {
+      "day": "highway_freight_pileup.jpg"
+    },
+    "FLY:Explosion": {
+      "day": "flyus_tarmac_incident.jpg"
+    },
+    "FLY:VehicleWreck": {
+      "day": "flyus_tarmac_incident.jpg"
+    },
+    "FLY:SevereWeather": {
+      "day": "leonida_storm.jpg"
+    },
+    "FLY:Patronage": {
+      "day": "flyus_sunny_rebound.jpg"
+    },
+    "FLY:AmbientNews": {
+      "day": "flyus_sunny_rebound.jpg"
+    },
+    "ALA:Explosion": {
+      "day": "flyus_tarmac_incident.jpg"
+    },
+    "ALA:VehicleWreck": {
+      "day": "flyus_tarmac_incident.jpg"
+    },
+    "ALA:VehicleHijack": {
+      "day": "flyus_tarmac_incident.jpg"
+    },
+    "BLG:Fire": {
+      "day": "bilgeco_port_fire.jpg"
+    },
+    "BLG:Explosion": {
+      "day": "bilgeco_port_fire.jpg"
+    },
+    "BLG:VehicleWreck": {
+      "day": "maritime_boat_wreck.jpg"
+    },
+    "JTS:Fire": {
+      "day": "bilgeco_port_fire.jpg"
+    },
+    "JTS:Explosion": {
+      "day": "bilgeco_port_fire.jpg"
+    },
+    "JTS:VehicleWreck": {
+      "day": "maritime_boat_wreck.jpg"
+    },
+    "GATR:VehicleWreck": {
+      "day": "maritime_boat_wreck.jpg"
+    },
+    "BSH:Patronage": {
+      "day": "burgershot_patronage.jpg"
+    },
+    "BSH:Fire": {
+      "day": "tacobomb_kitchen_fire.jpg"
+    },
+    "POL:Fire": {
+      "day": "tacobomb_kitchen_fire.jpg"
+    },
+    "POL:Explosion": {
+      "day": "tacobomb_kitchen_fire.jpg"
+    },
+    "POL:VehicleWreck": {
+      "day": "tacobomb_kitchen_fire.jpg"
+    },
+    "TKB:Fire": {
+      "day": "tacobomb_kitchen_fire.jpg"
+    },
+    "TKB:Explosion": {
+      "day": "tacobomb_kitchen_fire.jpg"
+    },
+    "TFS:Robbery": {
+      "day": "tfs_store_robbery.jpg"
+    },
+    "PEG:VehicleHijack": {
+      "day": "pegassi_dealer_hijack.jpg"
+    },
+    "PEG:VehicleWreck": {
+      "day": "pegassi_dealer_hijack.jpg"
+    },
+    "GRO:VehicleHijack": {
+      "day": "pegassi_dealer_hijack.jpg"
+    },
+    "COIL:Fire": {
+      "day": "coil_ev_charger_fire.jpg"
+    },
+    "COIL:Explosion": {
+      "day": "coil_ev_charger_fire.jpg"
+    },
+    "COIL:VehicleWreck": {
+      "day": "coil_ev_charger_fire.jpg"
+    },
+    "LPL:Explosion": {
+      "day": "lpl_power_outage.jpg"
+    },
+    "LPL:Fire": {
+      "day": "lpl_power_outage.jpg"
+    },
+    "LPL:AmbientNews": {
+      "day": "lpl_power_outage.jpg"
+    },
+    "CEL:Explosion": {
+      "day": "telecom_tower_outage.jpg"
+    },
+    "CEL:AmbientNews": {
+      "day": "telecom_tower_outage.jpg"
+    },
+    "YHT:Fire": {
+      "day": "yhotel_lockdown.jpg"
+    },
+    "YHT:Explosion": {
+      "day": "yhotel_lockdown.jpg"
+    },
+    "YHT:Robbery": {
+      "day": "yhotel_lockdown.jpg"
+    },
+    "YHT:Patronage": {
+      "day": "yhotel_resort_boom.jpg"
+    },
+    "AMMU:Patronage": {
+      "day": "ammunation_surge.jpg"
+    },
+    "AMMU:PursuitChaos": {
+      "day": "ammunation_surge.jpg"
+    },
+    "AMMU:Shootout": {
+      "day": "ammunation_surge.jpg"
+    },
+    "GELL:Shootout": {
+      "day": "gang_turf_clash.jpg"
+    },
+    "BIKR:Shootout": {
+      "day": "gang_turf_clash.jpg"
+    },
+    "YAYO:Shootout": {
+      "day": "gang_turf_clash.jpg"
+    },
+    "GATR:Shootout": {
+      "day": "gang_turf_clash.jpg"
+    },
+    "WZL:AmbientNews": {
+      "day": "weazel_news_van.jpg"
+    },
+    "WZL:PursuitChaos": {
+      "day": "weazel_news_van.jpg"
+    },
+    "WZL:Shootout": {
+      "day": "weazel_news_van.jpg"
+    }
+  },
+  "poi_kind_event": {
+    "gas_station:Explosion": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "gas_station:Fire": {
+      "day": "ltd_station_fire.jpg"
+    },
+    "gas_station:Patronage": {
+      "day": "ltd_station_busy.jpg"
+    },
+    "refinery:Explosion": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "refinery:Fire": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "bank:Robbery": {
+      "day": "fleeca_bank_heist.jpg",
+      "night": "fleeca_heist_night.jpg"
+    },
+    "bank:Explosion": {
+      "day": "fleeca_bank_heist.jpg",
+      "night": "fleeca_heist_night.jpg"
+    },
+    "convenience:Robbery": {
+      "day": "tfs_store_robbery.jpg"
+    },
+    "retail:Robbery": {
+      "day": "tfs_store_robbery.jpg"
+    },
+    "airport:Explosion": {
+      "day": "flyus_tarmac_incident.jpg"
+    },
+    "airport:Fire": {
+      "day": "flyus_tarmac_incident.jpg"
+    },
+    "airport:Patronage": {
+      "day": "flyus_sunny_rebound.jpg"
+    },
+    "port:Explosion": {
+      "day": "bilgeco_port_fire.jpg"
+    },
+    "port:Fire": {
+      "day": "bilgeco_port_fire.jpg"
+    },
+    "warehouse:Explosion": {
+      "day": "bilgeco_port_fire.jpg"
+    },
+    "warehouse:VehicleWreck": {
+      "day": "gopostal_van_wreck.jpg"
+    },
+    "security:VehicleWreck": {
+      "day": "gruppe_sechs_hit.jpg"
+    },
+    "auto_dealer:VehicleHijack": {
+      "day": "pegassi_dealer_hijack.jpg"
+    },
+    "ev_charger:Fire": {
+      "day": "coil_ev_charger_fire.jpg"
+    },
+    "ev_charger:Explosion": {
+      "day": "coil_ev_charger_fire.jpg"
+    },
+    "hotel:Fire": {
+      "day": "yhotel_lockdown.jpg"
+    },
+    "hotel:Patronage": {
+      "day": "yhotel_resort_boom.jpg"
+    },
+    "entertainment:Explosion": {
+      "day": "yhotel_lockdown.jpg"
+    },
+    "restaurant:Patronage": {
+      "day": "burgershot_patronage.jpg"
+    },
+    "restaurant:Fire": {
+      "day": "tacobomb_kitchen_fire.jpg"
+    },
+    "utility:Explosion": {
+      "day": "lpl_power_outage.jpg"
+    },
+    "telecom:Explosion": {
+      "day": "telecom_tower_outage.jpg"
+    },
+    "defense:Patronage": {
+      "day": "ammunation_surge.jpg"
+    },
+    "gang_turf:Explosion": {
+      "day": "gang_turf_clash.jpg"
+    },
+    "gang_turf:Shootout": {
+      "day": "gang_turf_clash.jpg"
+    },
+    "hotel:Shootout": {
+      "day": "yhotel_lockdown.jpg"
+    },
+    "entertainment:Shootout": {
+      "day": "yhotel_lockdown.jpg"
+    },
+    "bank:Shootout": {
+      "day": "fleeca_bank_heist.jpg",
+      "night": "fleeca_heist_night.jpg"
+    },
+    "airport:Shootout": {
+      "day": "flyus_tarmac_incident.jpg"
+    },
+    "office:AmbientNews": {
+      "day": "fib_office_raid.jpg"
+    },
+    "tech:AmbientNews": {
+      "day": "fib_office_raid.jpg"
+    },
+    "crypto:AmbientNews": {
+      "day": "fib_office_raid.jpg"
+    },
+    "media:AmbientNews": {
+      "day": "weazel_news_van.jpg"
+    }
+  },
+  "catalyst_kind": {
+    "Explosion": {
+      "day": "ron_depot_blast.jpg",
+      "night": "ron_depot_night.jpg"
+    },
+    "Fire": {
+      "day": "ltd_station_fire.jpg"
+    },
+    "Robbery": {
+      "day": "fleeca_bank_heist.jpg",
+      "night": "fleeca_heist_night.jpg"
+    },
+    "VehicleWreck": {
+      "day": "highway_freight_pileup.jpg"
+    },
+    "VehicleHijack": {
+      "day": "pegassi_dealer_hijack.jpg"
+    },
+    "PursuitChaos": {
+      "day": "vcpd_pursuit_chaos.jpg",
+      "night": "vcpd_pursuit_night.jpg"
+    },
+    "SevereWeather": {
+      "day": "leonida_storm.jpg"
+    },
+    "Patronage": {
+      "day": "burgershot_patronage.jpg"
+    },
+    "AmbientNews": {
+      "day": "weazel_news_van.jpg"
+    },
+    "FibRaid": {
+      "day": "fib_office_raid.jpg"
+    },
+    "TurfWar": {
+      "day": "gang_turf_clash.jpg"
+    },
+    "Shootout": {
+      "day": "gang_turf_clash.jpg"
+    }
+  },
+  "default": "weazel_news_van.jpg"
+}

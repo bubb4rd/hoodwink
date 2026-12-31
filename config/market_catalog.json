@@ -1,0 +1,1276 @@
+{
+  "version": 2,
+  "sectors": [
+    "Fuel",
+    "Banking",
+    "Logistics",
+    "Food",
+    "Beverages",
+    "Retail",
+    "Entertainment",
+    "Utilities",
+    "Security",
+    "Insurance",
+    "Transport",
+    "Auto",
+    "Tech",
+    "Media",
+    "Defense",
+    "Crypto",
+    "ETFs"
+  ],
+  "tickers": [
+    {
+      "symbol": "RON",
+      "name": "RON Oil & Fuel",
+      "sector": "Fuel",
+      "accent": "#F97316",
+      "base_price": 48.20,
+      "base_iv": 0.36,
+      "market_beta": 0.95,
+      "sector_beta": 1.15,
+      "liquidity_usd": 220000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [
+        { "symbol": "LTD", "weight": 0.62 },
+        { "symbol": "XRO", "weight": 0.32 }
+      ],
+      "downstream": [
+        { "symbol": "GP", "weight": 0.24 },
+        { "symbol": "FLY", "weight": 0.20 },
+        { "symbol": "RYDE", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Destroy RON fuel tankers, pumps, or depots to tank $RON and pump rivals $LTD and $XRO."
+    },
+    {
+      "symbol": "LTD",
+      "name": "LTD Gasoline",
+      "sector": "Fuel",
+      "accent": "#3B82F6",
+      "base_price": 62.50,
+      "base_iv": 0.32,
+      "market_beta": 0.85,
+      "sector_beta": 1.05,
+      "liquidity_usd": 240000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 5.0,
+      "rivals": [
+        { "symbol": "RON", "weight": 0.58 },
+        { "symbol": "TFS", "weight": 0.26 }
+      ],
+      "downstream": [
+        { "symbol": "RYDE", "weight": 0.18 },
+        { "symbol": "SCO", "weight": 0.14 }
+      ],
+      "catalyst_hint": "Rallies on RON shortages. Robbing LTD convenience stores or blowing pumps hits $LTD."
+    },
+    {
+      "symbol": "GLO",
+      "name": "Globe Oil",
+      "sector": "Fuel",
+      "accent": "#EA580C",
+      "base_price": 88.40,
+      "base_iv": 0.30,
+      "market_beta": 0.90,
+      "sector_beta": 1.20,
+      "liquidity_usd": 310000.0,
+      "mean_reversion_rate": 0.07,
+      "recovery_half_life_hours": 6.5,
+      "rivals": [
+        { "symbol": "RON", "weight": 0.45 },
+        { "symbol": "XRO", "weight": 0.40 }
+      ],
+      "downstream": [
+        { "symbol": "GP", "weight": 0.22 },
+        { "symbol": "BLG", "weight": 0.25 }
+      ],
+      "catalyst_hint": "Industrial port & refinery fuel supplier. Industrial blasts and tanker wrecks move $GLO."
+    },
+    {
+      "symbol": "XRO",
+      "name": "Xero Gas",
+      "sector": "Fuel",
+      "accent": "#EF4444",
+      "base_price": 56.90,
+      "base_iv": 0.35,
+      "market_beta": 0.92,
+      "sector_beta": 1.16,
+      "liquidity_usd": 235000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 5.4,
+      "rivals": [
+        { "symbol": "RON", "weight": 0.54 },
+        { "symbol": "LTD", "weight": 0.38 }
+      ],
+      "downstream": [
+        { "symbol": "DTH", "weight": 0.18 },
+        { "symbol": "RYDE", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Operates Draper Refinery & regional fuel pumps. Refinery blasts crush $XRO and lift $RON/$LTD."
+    },
+    {
+      "symbol": "FLC",
+      "name": "Fleeca Bank",
+      "sector": "Banking",
+      "accent": "#22C55E",
+      "base_price": 114.00,
+      "base_iv": 0.28,
+      "market_beta": 1.05,
+      "sector_beta": 1.10,
+      "liquidity_usd": 360000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 6.0,
+      "rivals": [
+        { "symbol": "LMB", "weight": 0.44 },
+        { "symbol": "GRP", "weight": 0.55 },
+        { "symbol": "DAC", "weight": 0.32 }
+      ],
+      "downstream": [
+        { "symbol": "ESP", "weight": 0.28 }
+      ],
+      "catalyst_hint": "Branch robberies & vault heists slam $FLC while lifting security ($GRP) & DaCityCoin ($DAC)."
+    },
+    {
+      "symbol": "LMB",
+      "name": "Lombank",
+      "sector": "Banking",
+      "accent": "#1D4ED8",
+      "base_price": 148.60,
+      "base_iv": 0.27,
+      "market_beta": 1.08,
+      "sector_beta": 1.12,
+      "liquidity_usd": 440000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 6.2,
+      "rivals": [
+        { "symbol": "FLC", "weight": 0.42 },
+        { "symbol": "SIN", "weight": 0.34 },
+        { "symbol": "GRP", "weight": 0.46 }
+      ],
+      "downstream": [
+        { "symbol": "ESP", "weight": 0.24 }
+      ],
+      "catalyst_hint": "Leonida flagship commercial bank across Downtown, Bayside & Ocean Beach. Branch hits slam $LMB and lift $FLC/$GRP."
+    },
+    {
+      "symbol": "SHF",
+      "name": "ShoreFront Financial",
+      "sector": "Banking",
+      "accent": "#0EA5E9",
+      "base_price": 84.20,
+      "base_iv": 0.32,
+      "market_beta": 1.02,
+      "sector_beta": 1.05,
+      "liquidity_usd": 270000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [
+        { "symbol": "BUCK", "weight": 0.50 },
+        { "symbol": "FLC", "weight": 0.34 }
+      ],
+      "downstream": [
+        { "symbol": "AMT", "weight": 0.18 }
+      ],
+      "catalyst_hint": "Coastal retail bank with Ocean Beach & Ambrosia branches. Direct rival to $BUCK on district robberies."
+    },
+    {
+      "symbol": "SIN",
+      "name": "Sinfrontera National Bank",
+      "sector": "Banking",
+      "accent": "#D97706",
+      "base_price": 98.40,
+      "base_iv": 0.36,
+      "market_beta": 1.10,
+      "sector_beta": 1.08,
+      "liquidity_usd": 245000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.8,
+      "rivals": [
+        { "symbol": "LMB", "weight": 0.36 },
+        { "symbol": "DAC", "weight": 0.38 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Cross-border & offshore private lender. Vault hits send capital fleeing into $DAC and $LMB."
+    },
+    {
+      "symbol": "BUCK",
+      "name": "BuckMe Financial",
+      "sector": "Banking",
+      "accent": "#8B5CF6",
+      "base_price": 76.80,
+      "base_iv": 0.34,
+      "market_beta": 1.00,
+      "sector_beta": 1.00,
+      "liquidity_usd": 290000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.0,
+      "rivals": [
+        { "symbol": "SHF", "weight": 0.40 },
+        { "symbol": "DAC", "weight": 0.30 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Leonida mobile banking & ATMs. ATM and commercial district robberies pressure $BUCK."
+    },
+    {
+      "symbol": "GP",
+      "name": "GoPostal",
+      "sector": "Logistics",
+      "accent": "#EAB308",
+      "base_price": 38.60,
+      "base_iv": 0.38,
+      "market_beta": 0.90,
+      "sector_beta": 1.15,
+      "liquidity_usd": 175000.0,
+      "mean_reversion_rate": 0.10,
+      "recovery_half_life_hours": 4.8,
+      "rivals": [
+        { "symbol": "DTH", "weight": 0.58 },
+        { "symbol": "GEN", "weight": 0.32 }
+      ],
+      "downstream": [
+        { "symbol": "TFS", "weight": 0.20 },
+        { "symbol": "SUB", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Wreck or hijack Boxville delivery vans to hit $GP and boost rivals $DTH and $GEN."
+    },
+    {
+      "symbol": "DTH",
+      "name": "DTH Parcel",
+      "sector": "Logistics",
+      "accent": "#FACC15",
+      "base_price": 51.40,
+      "base_iv": 0.35,
+      "market_beta": 0.92,
+      "sector_beta": 1.12,
+      "liquidity_usd": 205000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.0,
+      "rivals": [
+        { "symbol": "GP", "weight": 0.56 },
+        { "symbol": "GEN", "weight": 0.30 }
+      ],
+      "downstream": [
+        { "symbol": "SLG", "weight": 0.18 },
+        { "symbol": "TFS", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Express air-to-ground parcel hubs at VCIA and Port Gellhorn. Direct rival to $GP."
+    },
+    {
+      "symbol": "GEN",
+      "name": "Genoa Cargo",
+      "sector": "Logistics",
+      "accent": "#F59E0B",
+      "base_price": 46.80,
+      "base_iv": 0.37,
+      "market_beta": 0.92,
+      "sector_beta": 1.14,
+      "liquidity_usd": 195000.0,
+      "mean_reversion_rate": 0.10,
+      "recovery_half_life_hours": 5.0,
+      "rivals": [
+        { "symbol": "GP", "weight": 0.48 },
+        { "symbol": "BLG", "weight": 0.34 }
+      ],
+      "downstream": [
+        { "symbol": "BSH", "weight": 0.16 },
+        { "symbol": "POL", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Leonida highway freight & warehouse operator. Hijacking semis/cargo trailers crashes $GEN and lifts $GP."
+    },
+    {
+      "symbol": "BLG",
+      "name": "Bilgeco Shipping",
+      "sector": "Logistics",
+      "accent": "#0EA5E9",
+      "base_price": 71.90,
+      "base_iv": 0.33,
+      "market_beta": 0.96,
+      "sector_beta": 1.18,
+      "liquidity_usd": 250000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 6.0,
+      "rivals": [
+        { "symbol": "JTS", "weight": 0.56 },
+        { "symbol": "GEN", "weight": 0.30 }
+      ],
+      "downstream": [
+        { "symbol": "VAP", "weight": 0.18 },
+        { "symbol": "SLG", "weight": 0.18 }
+      ],
+      "catalyst_hint": "Port & maritime cargo operator. Dock blasts, vessel wrecks, and heavy storms hit $BLG and lift $JTS."
+    },
+    {
+      "symbol": "JTS",
+      "name": "Jetsam Maritime",
+      "sector": "Logistics",
+      "accent": "#0284C7",
+      "base_price": 64.30,
+      "base_iv": 0.35,
+      "market_beta": 0.95,
+      "sector_beta": 1.16,
+      "liquidity_usd": 225000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.8,
+      "rivals": [
+        { "symbol": "BLG", "weight": 0.58 },
+        { "symbol": "GEN", "weight": 0.28 }
+      ],
+      "downstream": [
+        { "symbol": "PIS", "weight": 0.16 },
+        { "symbol": "SLG", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Container ship & terminal operator (Jetsam Arielle berth). Direct Vice Harbor rival to $BLG."
+    },
+    {
+      "symbol": "BSH",
+      "name": "Burger Shot",
+      "sector": "Food",
+      "accent": "#EF4444",
+      "base_price": 29.80,
+      "base_iv": 0.40,
+      "market_beta": 0.72,
+      "sector_beta": 1.10,
+      "liquidity_usd": 150000.0,
+      "mean_reversion_rate": 0.11,
+      "recovery_half_life_hours": 4.5,
+      "rivals": [
+        { "symbol": "POL", "weight": 0.56 },
+        { "symbol": "LFB", "weight": 0.40 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Fast-food stickups and food-truck hits drop $BSH fast while pumping rivals $POL and $LFB."
+    },
+    {
+      "symbol": "POL",
+      "name": "Pollo Diablo",
+      "sector": "Food",
+      "accent": "#DC2626",
+      "base_price": 34.80,
+      "base_iv": 0.38,
+      "market_beta": 0.72,
+      "sector_beta": 1.10,
+      "liquidity_usd": 175000.0,
+      "mean_reversion_rate": 0.11,
+      "recovery_half_life_hours": 4.4,
+      "rivals": [
+        { "symbol": "BSH", "weight": 0.56 },
+        { "symbol": "TKB", "weight": 0.36 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Fiery Leonida chicken chain with 5 mapped locations. Direct rival to $BSH and $TKB."
+    },
+    {
+      "symbol": "TKB",
+      "name": "Taco Bomb",
+      "sector": "Food",
+      "accent": "#FB923C",
+      "base_price": 22.15,
+      "base_iv": 0.44,
+      "market_beta": 0.68,
+      "sector_beta": 1.05,
+      "liquidity_usd": 120000.0,
+      "mean_reversion_rate": 0.12,
+      "recovery_half_life_hours": 4.2,
+      "rivals": [
+        { "symbol": "POL", "weight": 0.46 },
+        { "symbol": "LFB", "weight": 0.40 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Small-cap food chain with high option torque on local restaurant & taco-van incidents."
+    },
+    {
+      "symbol": "LFB",
+      "name": "Leonida Food Brands",
+      "sector": "Food",
+      "accent": "#F43F5E",
+      "base_price": 54.60,
+      "base_iv": 0.34,
+      "market_beta": 0.78,
+      "sector_beta": 1.08,
+      "liquidity_usd": 240000.0,
+      "mean_reversion_rate": 0.10,
+      "recovery_half_life_hours": 4.8,
+      "rivals": [
+        { "symbol": "BSH", "weight": 0.45 },
+        { "symbol": "POL", "weight": 0.42 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Restaurant parent behind Chacey's, Marbles Burgers, Peewee's, Buck's Burgers & Cherry Popper."
+    },
+    {
+      "symbol": "ECL",
+      "name": "eCola Corp",
+      "sector": "Beverages",
+      "accent": "#DC2626",
+      "base_price": 78.40,
+      "base_iv": 0.29,
+      "market_beta": 0.74,
+      "sector_beta": 1.12,
+      "liquidity_usd": 285000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.2,
+      "rivals": [
+        { "symbol": "SPK", "weight": 0.64 },
+        { "symbol": "PIS", "weight": 0.24 }
+      ],
+      "downstream": [
+        { "symbol": "BSH", "weight": 0.18 },
+        { "symbol": "TFS", "weight": 0.14 }
+      ],
+      "catalyst_hint": "Soda giant locked in a cola war with $SPK. Beverage-truck hits ripple into $BSH and $TFS."
+    },
+    {
+      "symbol": "SPK",
+      "name": "Sprunk Beverage Co.",
+      "sector": "Beverages",
+      "accent": "#22C55E",
+      "base_price": 72.10,
+      "base_iv": 0.31,
+      "market_beta": 0.76,
+      "sector_beta": 1.12,
+      "liquidity_usd": 265000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.0,
+      "rivals": [
+        { "symbol": "ECL", "weight": 0.62 },
+        { "symbol": "PIS", "weight": 0.26 }
+      ],
+      "downstream": [
+        { "symbol": "POL", "weight": 0.16 },
+        { "symbol": "LFB", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Parent of Sprunk, Junk Energy & JuiceLoose. Rallies whenever $ECL suffers supply snags."
+    },
+    {
+      "symbol": "PIS",
+      "name": "Pisswasser Brewing",
+      "sector": "Beverages",
+      "accent": "#EAB308",
+      "base_price": 63.50,
+      "base_iv": 0.33,
+      "market_beta": 0.80,
+      "sector_beta": 1.08,
+      "liquidity_usd": 245000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.4,
+      "rivals": [
+        { "symbol": "SPK", "weight": 0.34 },
+        { "symbol": "ECL", "weight": 0.30 }
+      ],
+      "downstream": [
+        { "symbol": "VVE", "weight": 0.18 },
+        { "symbol": "YHT", "weight": 0.14 }
+      ],
+      "catalyst_hint": "Brewing parent of Pisswasser & Patriot Beer. Nightlife & beach tourism bellwether."
+    },
+    {
+      "symbol": "TFS",
+      "name": "24/7 Markets",
+      "sector": "Retail",
+      "accent": "#16A34A",
+      "base_price": 52.30,
+      "base_iv": 0.33,
+      "market_beta": 0.78,
+      "sector_beta": 1.05,
+      "liquidity_usd": 210000.0,
+      "mean_reversion_rate": 0.10,
+      "recovery_half_life_hours": 4.5,
+      "rivals": [
+        { "symbol": "LTD", "weight": 0.42 },
+        { "symbol": "SLG", "weight": 0.28 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Convenience store chain (10 POIs) — frequent register robberies hit $TFS and lift security ($GRP)."
+    },
+    {
+      "symbol": "SUB",
+      "name": "Suburban Apparel",
+      "sector": "Retail",
+      "accent": "#EC4899",
+      "base_price": 41.70,
+      "base_iv": 0.39,
+      "market_beta": 0.92,
+      "sector_beta": 1.10,
+      "liquidity_usd": 170000.0,
+      "mean_reversion_rate": 0.10,
+      "recovery_half_life_hours": 5.0,
+      "rivals": [
+        { "symbol": "SLG", "weight": 0.48 },
+        { "symbol": "TFS", "weight": 0.22 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Leonida street-fashion retail chain. Store holdups & commercial unrest weigh on $SUB."
+    },
+    {
+      "symbol": "SLG",
+      "name": "Slinger Retail",
+      "sector": "Retail",
+      "accent": "#2563EB",
+      "base_price": 58.90,
+      "base_iv": 0.35,
+      "market_beta": 0.88,
+      "sector_beta": 1.08,
+      "liquidity_usd": 205000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.4,
+      "rivals": [
+        { "symbol": "SUB", "weight": 0.46 },
+        { "symbol": "TFS", "weight": 0.26 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Downtown & Ocean Beach flagship retail operator exposed to freight bottlenecks ($BLG/$GEN) and retail theft."
+    },
+    {
+      "symbol": "YHT",
+      "name": "Y Hotel & Resorts",
+      "sector": "Entertainment",
+      "accent": "#F43F5E",
+      "base_price": 108.40,
+      "base_iv": 0.35,
+      "market_beta": 1.04,
+      "sector_beta": 1.08,
+      "liquidity_usd": 240000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 6.0,
+      "rivals": [
+        { "symbol": "VVE", "weight": 0.42 },
+        { "symbol": "LOTO", "weight": 0.24 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Beachfront luxury hotel group (Y Hotel, Serenity Spa & Banner Hotel). Beach shootouts & storms drop $YHT."
+    },
+    {
+      "symbol": "VVE",
+      "name": "Vice Entertainment",
+      "sector": "Entertainment",
+      "accent": "#D946EF",
+      "base_price": 86.50,
+      "base_iv": 0.41,
+      "market_beta": 1.12,
+      "sector_beta": 1.14,
+      "liquidity_usd": 255000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.2,
+      "rivals": [
+        { "symbol": "YHT", "weight": 0.40 },
+        { "symbol": "LOTO", "weight": 0.32 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Nightlife & venue parent behind Malibu Club, Vice Vinyl & Overkeel Marina. Sensitive to Vice Beach chaos."
+    },
+    {
+      "symbol": "LOTO",
+      "name": "Leonida Lottery",
+      "sector": "Entertainment",
+      "accent": "#10B981",
+      "base_price": 61.20,
+      "base_iv": 0.30,
+      "market_beta": 0.55,
+      "sector_beta": 0.92,
+      "liquidity_usd": 230000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.0,
+      "rivals": [
+        { "symbol": "VVE", "weight": 0.28 },
+        { "symbol": "CTZN", "weight": 0.22 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Statewide gaming & jackpot operator. Defensive vice play that holds strong when risk-off chaos hits."
+    },
+    {
+      "symbol": "LPL",
+      "name": "Leonida Power & Light",
+      "sector": "Utilities",
+      "accent": "#FBBF24",
+      "base_price": 102.80,
+      "base_iv": 0.26,
+      "market_beta": 0.68,
+      "sector_beta": 1.10,
+      "liquidity_usd": 350000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 6.2,
+      "rivals": [
+        { "symbol": "ACL", "weight": 0.30 }
+      ],
+      "downstream": [
+        { "symbol": "COIL", "weight": 0.24 },
+        { "symbol": "CEL", "weight": 0.22 },
+        { "symbol": "VOOD", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Leonida electric grid monopoly. Severe storms & substation blasts slam $LPL and ripple into $COIL and $CEL."
+    },
+    {
+      "symbol": "ACL",
+      "name": "Allied Crystal Corp",
+      "sector": "Utilities",
+      "accent": "#38BDF8",
+      "base_price": 91.40,
+      "base_iv": 0.31,
+      "market_beta": 0.86,
+      "sector_beta": 1.14,
+      "liquidity_usd": 265000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 6.0,
+      "rivals": [
+        { "symbol": "GLO", "weight": 0.38 },
+        { "symbol": "LPL", "weight": 0.28 }
+      ],
+      "downstream": [
+        { "symbol": "ECL", "weight": 0.20 },
+        { "symbol": "SPK", "weight": 0.20 }
+      ],
+      "catalyst_hint": "Ambrosia industrial refinery & agribusiness giant (A.C. Refinery & Warehouse). Blasts ripple into $ECL/$SPK."
+    },
+    {
+      "symbol": "CTZN",
+      "name": "Citizen Holdings",
+      "sector": "Utilities",
+      "accent": "#5EEAD4",
+      "base_price": 168.00,
+      "base_iv": 0.34,
+      "market_beta": 0.72,
+      "sector_beta": 1.00,
+      "liquidity_usd": 390000.0,
+      "mean_reversion_rate": 0.07,
+      "recovery_half_life_hours": 6.5,
+      "rivals": [
+        { "symbol": "LMB", "weight": 0.30 },
+        { "symbol": "BUCK", "weight": 0.28 }
+      ],
+      "downstream": [
+        { "symbol": "SLG", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Enigmatic Leonida shell monopoly behind Quick Buck, Bargain World, pawn shops & distressed Vice real estate."
+    },
+    {
+      "symbol": "GRP",
+      "name": "Gruppe Sechs",
+      "sector": "Security",
+      "accent": "#10B981",
+      "base_price": 84.40,
+      "base_iv": 0.34,
+      "market_beta": 0.65,
+      "sector_beta": 1.15,
+      "liquidity_usd": 260000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [
+        { "symbol": "BVS", "weight": 0.58 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Rallies on citywide crime & wanted chaos! Hijacking or blowing up armored trucks slams $GRP directly."
+    },
+    {
+      "symbol": "BVS",
+      "name": "Bravo Security",
+      "sector": "Security",
+      "accent": "#14B8A6",
+      "base_price": 46.80,
+      "base_iv": 0.41,
+      "market_beta": 0.62,
+      "sector_beta": 1.12,
+      "liquidity_usd": 155000.0,
+      "mean_reversion_rate": 0.10,
+      "recovery_half_life_hours": 5.0,
+      "rivals": [
+        { "symbol": "GRP", "weight": 0.56 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Private security rival to Gruppe Sechs. Wins contracts whenever $GRP armored trucks get hit."
+    },
+    {
+      "symbol": "ESP",
+      "name": "Esperanza Insurance",
+      "sector": "Insurance",
+      "accent": "#06B6D4",
+      "base_price": 96.20,
+      "base_iv": 0.31,
+      "market_beta": 0.86,
+      "sector_beta": 1.20,
+      "liquidity_usd": 275000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 6.0,
+      "rivals": [
+        { "symbol": "AMT", "weight": 0.54 },
+        { "symbol": "GRP", "weight": 0.28 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Payout machine for Leonida mayhem: mass vehicle wrecks, carjackings, fires, and storms crush $ESP."
+    },
+    {
+      "symbol": "AMT",
+      "name": "Amitec Insurance",
+      "sector": "Insurance",
+      "accent": "#0284C7",
+      "base_price": 78.60,
+      "base_iv": 0.33,
+      "market_beta": 0.84,
+      "sector_beta": 1.18,
+      "liquidity_usd": 235000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 5.8,
+      "rivals": [
+        { "symbol": "ESP", "weight": 0.56 },
+        { "symbol": "BVS", "weight": 0.24 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Commercial & marine underwriter rivaling $ESP. Sensitive to coastal storms and port claims."
+    },
+    {
+      "symbol": "FLY",
+      "name": "FlyUS Airlines",
+      "sector": "Transport",
+      "accent": "#38BDF8",
+      "base_price": 67.50,
+      "base_iv": 0.39,
+      "market_beta": 1.10,
+      "sector_beta": 1.15,
+      "liquidity_usd": 230000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.8,
+      "rivals": [
+        { "symbol": "ALA", "weight": 0.58 },
+        { "symbol": "RYDE", "weight": 0.26 }
+      ],
+      "downstream": [
+        { "symbol": "YHT", "weight": 0.26 }
+      ],
+      "catalyst_hint": "VCIA flagship carrier. Airport chaos, aircraft destruction, severe storms, and fuel spikes tank $FLY."
+    },
+    {
+      "symbol": "ALA",
+      "name": "Allied Air",
+      "sector": "Transport",
+      "accent": "#0EA5E9",
+      "base_price": 58.20,
+      "base_iv": 0.41,
+      "market_beta": 1.08,
+      "sector_beta": 1.14,
+      "liquidity_usd": 205000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [
+        { "symbol": "FLY", "weight": 0.58 },
+        { "symbol": "DTH", "weight": 0.24 }
+      ],
+      "downstream": [
+        { "symbol": "YHT", "weight": 0.20 }
+      ],
+      "catalyst_hint": "Regional passenger & air-charter operator (VCIA Allied Air Hangar). Direct airline rival to $FLY."
+    },
+    {
+      "symbol": "RYDE",
+      "name": "RydeMe Mobility",
+      "sector": "Transport",
+      "accent": "#A855F7",
+      "base_price": 53.90,
+      "base_iv": 0.43,
+      "market_beta": 1.08,
+      "sector_beta": 1.08,
+      "liquidity_usd": 215000.0,
+      "mean_reversion_rate": 0.10,
+      "recovery_half_life_hours": 4.8,
+      "rivals": [
+        { "symbol": "SCO", "weight": 0.45 },
+        { "symbol": "FLY", "weight": 0.22 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Rideshare app hurt by city carjacking waves, fuel surges, and traffic shootouts."
+    },
+    {
+      "symbol": "SCO",
+      "name": "Scooter Bros",
+      "sector": "Transport",
+      "accent": "#84CC16",
+      "base_price": 19.60,
+      "base_iv": 0.49,
+      "market_beta": 0.96,
+      "sector_beta": 1.05,
+      "liquidity_usd": 110000.0,
+      "mean_reversion_rate": 0.12,
+      "recovery_half_life_hours": 4.2,
+      "rivals": [
+        { "symbol": "RYDE", "weight": 0.42 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "High-beta micro-mobility stock. Volatile options plays on street chaos & rainstorms."
+    },
+    {
+      "symbol": "VAP",
+      "name": "Vapid Motor Co.",
+      "sector": "Auto",
+      "accent": "#60A5FA",
+      "base_price": 74.20,
+      "base_iv": 0.36,
+      "market_beta": 1.15,
+      "sector_beta": 1.20,
+      "liquidity_usd": 270000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [
+        { "symbol": "DEC", "weight": 0.48 },
+        { "symbol": "BRV", "weight": 0.44 },
+        { "symbol": "COIL", "weight": 0.32 }
+      ],
+      "downstream": [
+        { "symbol": "ESP", "weight": 0.15 }
+      ],
+      "catalyst_hint": "Mass-market automaker. Wrecking Vapid fleet cars/trucks hurts $VAP and lifts $DEC / $BRV / $COIL."
+    },
+    {
+      "symbol": "PEG",
+      "name": "Pegassi Motors",
+      "sector": "Auto",
+      "accent": "#FACC15",
+      "base_price": 188.00,
+      "base_iv": 0.40,
+      "market_beta": 1.22,
+      "sector_beta": 1.15,
+      "liquidity_usd": 310000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 5.8,
+      "rivals": [
+        { "symbol": "GRO", "weight": 0.60 },
+        { "symbol": "BEN", "weight": 0.34 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Exotic supercar icon (Pegassi Residences Tower). High-profile exotic thefts & crashes spark sharp swings."
+    },
+    {
+      "symbol": "COIL",
+      "name": "Coil Electric",
+      "sector": "Auto",
+      "accent": "#2DD4BF",
+      "base_price": 132.60,
+      "base_iv": 0.46,
+      "market_beta": 1.28,
+      "sector_beta": 1.10,
+      "liquidity_usd": 285000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.2,
+      "rivals": [
+        { "symbol": "VAP", "weight": 0.42 },
+        { "symbol": "RON", "weight": 0.36 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "EV disruptor! Fuel shortages at $RON/$LTD send EV demand and $COIL Calls flying."
+    },
+    {
+      "symbol": "GRO",
+      "name": "Grotti",
+      "sector": "Auto",
+      "accent": "#DC2626",
+      "base_price": 212.50,
+      "base_iv": 0.39,
+      "market_beta": 1.24,
+      "sector_beta": 1.16,
+      "liquidity_usd": 330000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 5.8,
+      "rivals": [
+        { "symbol": "PEG", "weight": 0.62 },
+        { "symbol": "BEN", "weight": 0.30 }
+      ],
+      "downstream": [
+        { "symbol": "ESP", "weight": 0.14 }
+      ],
+      "catalyst_hint": "Italian exotic supercar icon. Direct rival to $PEG on supercar thefts, wrecks, and dealer hits."
+    },
+    {
+      "symbol": "BRV",
+      "name": "Bravado",
+      "sector": "Auto",
+      "accent": "#EA580C",
+      "base_price": 82.60,
+      "base_iv": 0.37,
+      "market_beta": 1.12,
+      "sector_beta": 1.18,
+      "liquidity_usd": 255000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.2,
+      "rivals": [
+        { "symbol": "VAP", "weight": 0.56 },
+        { "symbol": "DEC", "weight": 0.44 }
+      ],
+      "downstream": [
+        { "symbol": "ESP", "weight": 0.14 }
+      ],
+      "catalyst_hint": "American muscle & interceptor builder. Wrecking Bravado Gauntlets/Buffalos hits $BRV and lifts $VAP/$DEC."
+    },
+    {
+      "symbol": "DEC",
+      "name": "Declasse",
+      "sector": "Auto",
+      "accent": "#2563EB",
+      "base_price": 66.80,
+      "base_iv": 0.35,
+      "market_beta": 1.10,
+      "sector_beta": 1.18,
+      "liquidity_usd": 265000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.2,
+      "rivals": [
+        { "symbol": "VAP", "weight": 0.54 },
+        { "symbol": "BRV", "weight": 0.46 }
+      ],
+      "downstream": [
+        { "symbol": "ESP", "weight": 0.15 }
+      ],
+      "catalyst_hint": "Mass-market Leonida sedan, SUV & muscle automaker. High street-wreck exposure against $VAP."
+    },
+    {
+      "symbol": "BEN",
+      "name": "Benefactor",
+      "sector": "Auto",
+      "accent": "#94A3B8",
+      "base_price": 154.00,
+      "base_iv": 0.34,
+      "market_beta": 1.16,
+      "sector_beta": 1.12,
+      "liquidity_usd": 295000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 5.6,
+      "rivals": [
+        { "symbol": "GRO", "weight": 0.40 },
+        { "symbol": "PEG", "weight": 0.38 },
+        { "symbol": "COIL", "weight": 0.32 }
+      ],
+      "downstream": [
+        { "symbol": "AMT", "weight": 0.14 }
+      ],
+      "catalyst_hint": "German luxury performance marque. Sensitive to executive fleet thefts and high-end crash claims."
+    },
+    {
+      "symbol": "HVY",
+      "name": "HVY Industries",
+      "sector": "Auto",
+      "accent": "#CA8A04",
+      "base_price": 118.40,
+      "base_iv": 0.36,
+      "market_beta": 1.04,
+      "sector_beta": 1.15,
+      "liquidity_usd": 240000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 6.0,
+      "rivals": [
+        { "symbol": "VAP", "weight": 0.35 }
+      ],
+      "downstream": [
+        { "symbol": "GEN", "weight": 0.22 },
+        { "symbol": "GLO", "weight": 0.18 }
+      ],
+      "catalyst_hint": "Heavy commercial trucks, mixers & armored rigs. Industrial fleet wrecks ripple into $GEN and $GLO."
+    },
+    {
+      "symbol": "VOOD",
+      "name": "Voodle",
+      "sector": "Tech",
+      "accent": "#3B82F6",
+      "base_price": 172.80,
+      "base_iv": 0.38,
+      "market_beta": 1.20,
+      "sector_beta": 1.16,
+      "liquidity_usd": 395000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 5.8,
+      "rivals": [
+        { "symbol": "CEL", "weight": 0.44 },
+        { "symbol": "MEGA", "weight": 0.32 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Leonida search, cloud & ad-tech powerhouse (Tech Point, Temner & Infinity Tower hubs)."
+    },
+    {
+      "symbol": "CEL",
+      "name": "Cellerica",
+      "sector": "Tech",
+      "accent": "#06B6D4",
+      "base_price": 92.40,
+      "base_iv": 0.33,
+      "market_beta": 0.96,
+      "sector_beta": 1.12,
+      "liquidity_usd": 310000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [
+        { "symbol": "VOOD", "weight": 0.38 }
+      ],
+      "downstream": [
+        { "symbol": "VOOD", "weight": 0.22 },
+        { "symbol": "RYDE", "weight": 0.18 }
+      ],
+      "catalyst_hint": "Leonida wireless & telecom carrier. Severe storms and Mt. Kalaga relay blasts hit $CEL and ripple into $VOOD/$RYDE."
+    },
+    {
+      "symbol": "MEGA",
+      "name": "Megamundo",
+      "sector": "Media",
+      "accent": "#E11D48",
+      "base_price": 68.50,
+      "base_iv": 0.36,
+      "market_beta": 0.84,
+      "sector_beta": 1.05,
+      "liquidity_usd": 230000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 4.8,
+      "rivals": [
+        { "symbol": "WZL", "weight": 0.58 },
+        { "symbol": "VVE", "weight": 0.28 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Leonida broadcast & entertainment powerhouse (Steamy Studios & CNT). Competes with $WZL for breaking-news eyeballs."
+    },
+    {
+      "symbol": "WZL",
+      "name": "Weazel News",
+      "sector": "Media",
+      "accent": "#F59E0B",
+      "base_price": 59.40,
+      "base_iv": 0.35,
+      "market_beta": 0.76,
+      "sector_beta": 0.95,
+      "liquidity_usd": 205000.0,
+      "mean_reversion_rate": 0.10,
+      "recovery_half_life_hours": 4.5,
+      "rivals": [
+        { "symbol": "MEGA", "weight": 0.56 },
+        { "symbol": "VOOD", "weight": 0.26 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Feeds on chaos! High-star police chases and breaking disasters boost $WZL ad ratings."
+    },
+    {
+      "symbol": "AMMU",
+      "name": "Phil's Ammu-Nation",
+      "sector": "Defense",
+      "accent": "#B91C1C",
+      "base_price": 94.50,
+      "base_iv": 0.38,
+      "market_beta": 0.58,
+      "sector_beta": 1.05,
+      "liquidity_usd": 280000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [
+        { "symbol": "GRP", "weight": 0.35 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Leonida firearms & tactical outfitter. Rallies sharply during high-star pursuits, turf wars, and citywide chaos."
+    },
+    {
+      "symbol": "DAC",
+      "name": "DaCityCoin",
+      "sector": "Crypto",
+      "accent": "#C084FC",
+      "base_price": 242.00,
+      "base_iv": 0.68,
+      "market_beta": 1.35,
+      "sector_beta": 1.30,
+      "liquidity_usd": 320000.0,
+      "mean_reversion_rate": 0.05,
+      "recovery_half_life_hours": 6.5,
+      "rivals": [
+        { "symbol": "FLC", "weight": 0.35 },
+        { "symbol": "LMB", "weight": 0.30 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Leonida flagship flight-to-safety token. Pumps on bank robberies, night trading, and wanted heat."
+    },
+    {
+      "symbol": "BIKR",
+      "name": "Ambrosia Biker Coin",
+      "sector": "Crypto",
+      "accent": "#F97316",
+      "base_price": 14.80,
+      "base_iv": 0.74,
+      "market_beta": 1.25,
+      "sector_beta": 1.35,
+      "liquidity_usd": 145000.0,
+      "mean_reversion_rate": 0.06,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [
+        { "symbol": "YAYO", "weight": 0.52 },
+        { "symbol": "GELL", "weight": 0.40 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Ambrosia biker crew meme coin. Wrecking choppers or hitting Ambrosia turf tanks $BIKR and pumps rival $YAYO/$GELL."
+    },
+    {
+      "symbol": "YAYO",
+      "name": "Vice Cartel Coin",
+      "sector": "Crypto",
+      "accent": "#EC4899",
+      "base_price": 32.40,
+      "base_iv": 0.78,
+      "market_beta": 1.30,
+      "sector_beta": 1.35,
+      "liquidity_usd": 185000.0,
+      "mean_reversion_rate": 0.05,
+      "recovery_half_life_hours": 6.0,
+      "rivals": [
+        { "symbol": "BIKR", "weight": 0.48 },
+        { "symbol": "GATR", "weight": 0.42 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Vice Metro & Little Cuba turf token. Lowrider wrecks & Southside hits slam $YAYO while lifting $BIKR/$GATR."
+    },
+    {
+      "symbol": "GATR",
+      "name": "Keys Smuggler Coin",
+      "sector": "Crypto",
+      "accent": "#22C55E",
+      "base_price": 19.60,
+      "base_iv": 0.72,
+      "market_beta": 1.18,
+      "sector_beta": 1.30,
+      "liquidity_usd": 135000.0,
+      "mean_reversion_rate": 0.06,
+      "recovery_half_life_hours": 5.8,
+      "rivals": [
+        { "symbol": "YAYO", "weight": 0.46 },
+        { "symbol": "GELL", "weight": 0.38 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Leonida Keys & Grassrivers smuggler token. Speedboat/watercraft hits drop $GATR and shift volume to $YAYO."
+    },
+    {
+      "symbol": "GELL",
+      "name": "Gellhorn Outlaw Coin",
+      "sector": "Crypto",
+      "accent": "#A855F7",
+      "base_price": 11.20,
+      "base_iv": 0.76,
+      "market_beta": 1.22,
+      "sector_beta": 1.32,
+      "liquidity_usd": 125000.0,
+      "mean_reversion_rate": 0.06,
+      "recovery_half_life_hours": 5.2,
+      "rivals": [
+        { "symbol": "BIKR", "weight": 0.46 },
+        { "symbol": "YAYO", "weight": 0.44 }
+      ],
+      "downstream": [],
+      "catalyst_hint": "Port Gellhorn street-crew meme coin. High-IV night & wanted-star swings on Gellhorn turf chaos."
+    },
+    {
+      "symbol": "VICE",
+      "name": "Vice 500 Market ETF",
+      "sector": "ETFs",
+      "accent": "#00C805",
+      "base_price": 420.00,
+      "base_iv": 0.22,
+      "market_beta": 1.00,
+      "sector_beta": 1.00,
+      "liquidity_usd": 1200000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 6.0,
+      "rivals": [],
+      "downstream": [],
+      "is_etf": true,
+      "etf_all_equities": true,
+      "etf_intra_correlation": 0.42,
+      "catalyst_hint": "Liquidity-weighted broad market index tracking all 51 Leonida equities (ex-Crypto). Exact NAV & diversified IV."
+    },
+    {
+      "symbol": "BYTE",
+      "name": "Leonida Tech & Media ETF",
+      "sector": "ETFs",
+      "accent": "#38BDF8",
+      "base_price": 285.00,
+      "base_iv": 0.28,
+      "market_beta": 1.15,
+      "sector_beta": 1.00,
+      "liquidity_usd": 780000.0,
+      "mean_reversion_rate": 0.08,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [],
+      "downstream": [],
+      "is_etf": true,
+      "etf_intra_correlation": 0.58,
+      "etf_constituents": [
+        { "symbol": "VOOD", "weight": 0.28 },
+        { "symbol": "CEL", "weight": 0.22 },
+        { "symbol": "MEGA", "weight": 0.18 },
+        { "symbol": "WZL", "weight": 0.16 },
+        { "symbol": "VVE", "weight": 0.16 }
+      ],
+      "catalyst_hint": "Tracks $VOOD, $CEL, $MEGA, $WZL & $VVE by exact share-basket NAV. Leonida's QQQ for tech, media & entertainment."
+    },
+    {
+      "symbol": "PAWN",
+      "name": "Jewelry & Pawn ETF",
+      "sector": "ETFs",
+      "accent": "#FBBF24",
+      "base_price": 115.00,
+      "base_iv": 0.30,
+      "market_beta": 0.88,
+      "sector_beta": 1.00,
+      "liquidity_usd": 420000.0,
+      "mean_reversion_rate": 0.09,
+      "recovery_half_life_hours": 5.0,
+      "rivals": [],
+      "downstream": [],
+      "is_etf": true,
+      "etf_intra_correlation": 0.60,
+      "etf_constituents": [
+        { "symbol": "CTZN", "weight": 0.34 },
+        { "symbol": "SLG", "weight": 0.26 },
+        { "symbol": "SUB", "weight": 0.22 },
+        { "symbol": "TFS", "weight": 0.18 }
+      ],
+      "catalyst_hint": "Tracks Citizen Holdings & Leonida retail ($CTZN/$SLG/$SUB/$TFS) plus direct unbranded jewelry & pawn robberies."
+    },
+    {
+      "symbol": "GRUB",
+      "name": "Local Dining & Bev ETF",
+      "sector": "ETFs",
+      "accent": "#FB923C",
+      "base_price": 96.00,
+      "base_iv": 0.30,
+      "market_beta": 0.75,
+      "sector_beta": 1.00,
+      "liquidity_usd": 480000.0,
+      "mean_reversion_rate": 0.10,
+      "recovery_half_life_hours": 4.6,
+      "rivals": [],
+      "downstream": [],
+      "is_etf": true,
+      "etf_intra_correlation": 0.62,
+      "etf_constituents": [
+        { "symbol": "BSH", "weight": 0.16 },
+        { "symbol": "POL", "weight": 0.16 },
+        { "symbol": "LFB", "weight": 0.16 },
+        { "symbol": "TKB", "weight": 0.10 },
+        { "symbol": "ECL", "weight": 0.15 },
+        { "symbol": "SPK", "weight": 0.14 },
+        { "symbol": "PIS", "weight": 0.13 }
+      ],
+      "catalyst_hint": "Tracks Leonida food & beverage giants ($BSH/$POL/$LFB/$TKB/$ECL/$SPK/$PIS) plus local diner incidents."
+    },
+    {
+      "symbol": "GANG",
+      "name": "Leonida Gang & Turf ETF",
+      "sector": "ETFs",
+      "accent": "#EF4444",
+      "base_price": 100.00,
+      "base_iv": 0.54,
+      "market_beta": 1.24,
+      "sector_beta": 1.00,
+      "liquidity_usd": 520000.0,
+      "mean_reversion_rate": 0.06,
+      "recovery_half_life_hours": 5.5,
+      "rivals": [],
+      "downstream": [],
+      "is_etf": true,
+      "etf_intra_correlation": 0.50,
+      "etf_constituents": [
+        { "symbol": "BIKR", "weight": 0.28 },
+        { "symbol": "YAYO", "weight": 0.28 },
+        { "symbol": "GATR", "weight": 0.22 },
+        { "symbol": "GELL", "weight": 0.22 }
+      ],
+      "catalyst_hint": "Exact NAV index of all 4 Leonida gang turf coins ($BIKR, $YAYO, $GATR, $GELL) with diversified options IV."
+    }
+  ]
+}

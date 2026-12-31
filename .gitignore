@@ -1,0 +1,35 @@
+# Local build and installation output
+/build*/
+/packages/
+/out/
+/dist/
+/cmake-build-*/
+/CMakeUserPresets.json
+.vs/
+.vscode/
+.idea/
+*.user
+*.asi
+*.dll
+*.exe
+*.obj
+*.lib
+*.pdb
+*.zip
+*.log
+*.dmp
+*.bak
+
+# Local state and game files
+/data/
+/saves/
+.env*
+*.local.ini
+*.rpf
+*.ttpf
+*.sav
+
+# Local previews can embed game images
+/design/
+/config/brand_assets.json
+/scripts/hoodwink/hoodwink_app_icon.png

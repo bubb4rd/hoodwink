@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "simulation": {
+    "tick_interval_real_seconds": 2.0,
+    "max_catchup_game_minutes": 720,
+    "rng_seed": 0,
+    "annualized_game_days": 30.0,
+    "risk_free_rate": 0.04,
+    "market_factor_vol": 0.0042,
+    "sector_factor_vol": 0.0036,
+    "regime_switch_prob_per_hour": 0.035,
+    "panic_overshoot_multiplier": 1.38,
+    "iv_drop_leverage": 2.4,
+    "iv_decay_half_life_game_hours": 10.0,
+    "min_operational_health": 0.28,
+    "shock_diminishing_exponent": 0.65,
+    "max_propagation_hops": 2,
+    "ambient_catalysts_enabled": true,
+    "ambient_catalyst_interval_game_hours": 1.5
+  },
+  "options": {
+    "contract_multiplier": 100,
+    "enable_phase2_writing": true,
+    "min_option_price_per_share": 0.05,
+    "base_half_spread_pct": 0.015,
+    "iv_spread_scaling": 0.03,
+    "otm_put_skew": 0.18,
+    "otm_call_skew": 0.10,
+    "large_order_slippage_factor": 0.04,
+    "unusual_flow_notional_usd": 1500.0,
+    "max_open_option_positions": 32,
+    "max_open_share_positions": 64,
+    "expiry_hours": [6.0, 24.0, 72.0, 168.0]
+  },
+  "world_events": {
+    "poll_interval_real_seconds": 0.35,
+    "rumor_lead_real_seconds": 4.0,
+    "default_news_delay_real_seconds": 15.0,
+    "min_news_delay_real_seconds": 8.0,
+    "max_news_delay_real_seconds": 40.0,
+    "per_ticker_shock_cooldown_real_seconds": 28.0,
+    "max_active_shocks": 32,
+    "wallet_robbery_min_gain_usd": 120,
+    "explosion_scan_radius_m": 95.0,
+    "vehicle_scan_radius_m": 140.0,
+    "poi_match_radius_m": 95.0,
+    "log_world_catalysts": true
+  },
+  "insider_and_fib": {
+    "enabled": true,
+    "pre_event_lookback_game_hours": 6.0,
+    "heat_decay_per_game_hour": 3.5,
+    "heat_watchlist_threshold": 40.0,
+    "heat_scrutiny_threshold": 70.0,
+    "heat_raid_threshold": 92.0,
+    "heat_scrutiny_extra_spread_pct": 0.015,
+    "heat_scrutiny_same_ticker_dampen": 0.65,
+    "fib_heat_wanted_enabled": false,
+    "fib_raid_wanted_stars": 2,
+    "fib_sms_and_calls_enabled": true,
+    "fib_disgorgement_pct": 0.08,
+    "fib_clean_trade_heat_relief": 5.0,
+    "fib_raid_cooldown_real_seconds": 120.0,
+    "allow_debug_hotkeys": true
+  },
+  "settlement": {
+    "use_buckme_bank": true,
+    "starting_offline_cash_usd": 25000.0,
+    "autosave_interval_real_seconds": 20.0,
+    "export_ui_snapshot_json": false,
+    "ui_snapshot_export_interval_seconds": 0.5
+  },
+  "hot_reload": {
+    "enabled": true,
+    "check_interval_real_seconds": 2.0
+  },
+  "notifications": {
+    "live_hud_widget_enabled": false,
+    "sms_digest_interval_minutes": 0,
+    "native_phone_hud_enabled": false,
+    "play_phone_sound": true,
+    "duration_ms": 3200,
+    "min_interval_real_seconds": 5.0,
+    "notify_breaking": true,
+    "notify_rival_and_supply": false,
+    "notify_unusual_flow": true,
+    "notify_recovery": true,
+    "notify_fib_watch": true,
+    "notify_trade_fills": true,
+    "mirror_to_vise_social": false
+  },
+  "phone_3d": {
+    "in_hand_rendering_enabled": true,
+    "d3d12_probe_enabled": false
+  }
+}
