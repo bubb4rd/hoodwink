@@ -1,5 +1,7 @@
 # VISE PR Design: Trainer "Remove Money Cap" Toggle (`vise::economy`)
 
+> Historical proposal for an upstream VISE trainer change. The APIs and behavior described here are hypothetical. Hoodwink does not require this proposal or implement the trainer toggle.
+
 ## 1. Summary & Motivation
 
 GTA VI (`1.0.2.1`) enforces story-progression caps inside its inventory transaction pipeline across `CURRENCY_CASH` pathsets (`PATHSET_PLAYER_CURRENCY_BANK`, `PATHSET_PLAYER_CURRENCY`, `PATHSET_PLAYER_CURRENCY_STASH`).

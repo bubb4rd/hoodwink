@@ -1,5 +1,7 @@
 # Draft PR Title
 
+> Historical proposal for an upstream VISE trainer change. The APIs and behavior described here are hypothetical. Hoodwink does not require this proposal or implement the trainer toggle.
+
 ```
 economy: add opt-in Remove Money Cap toggle in trainer
 ```

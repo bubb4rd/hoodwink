@@ -1,31 +1,43 @@
 # Hoodwink
 
-Pure C++20 VISE `.asi` market, options, and GTA VI insider-trading engine.
+Hoodwink adds a stock and options market to offline single-player GTA VI. A fuel depot explosion can hurt one company, lift a rival and change the cost of options. Follow the news on the phone, inspect the chart on the full-screen desk and manage the trade as the market recovers. Trading ahead of an incident can attract FIB attention.
 
-Designed around a clean, thread-safe **Engine ↔ UI Bridge** so any UI (custom DX12 phone/expanded overlay, ImGui panel, or Luau companion) can render the market without touching simulation internals.
+This is an unofficial project, unaffiliated with Rockstar Games, Take-Two Interactive or the [VISE](https://github.com/letilav0/VISE) team. It targets game build `1.0.2.1` on Windows x64. Other builds and runners are unverified.
 
-## Core Engine Highlights
-- **28 Curated GTA VI Tickers (`config/market_catalog.json`):** Every ticker maps to recognizable in-world businesses, rivals, and downstream supply chains (`$RON`, `$LTD`, `$GLO`, `$FLC`, `$MZB`, `$BKM`, `$GP`, `$BOX`, `$BLG`, `$BSH`, `$CLK`, `$TKB`, `$TFS`, `$SUB`, `$KRP`, `$GRP`, `$BVS`, `$ESP`, `$FLY`, `$RME`, `$SCO`, `$YHT`, `$VAP`, `$PEG`, `$COI`, `$LFI`, `$WZL`, `$VIC`).
-- **Lean Real Options (`options_math.hpp` / `portfolio_engine.hpp`):**
-  - Black-Scholes-Merton pricing with exact Greeks (`Delta`, `Gamma`, `Theta`, `Vega`), asymmetric OTM volatility skew, bid/ask spreads, and soft whale liquidity slippage.
-  - **Phase-1 Long Calls & Long Puts** (capped loss = premium, Sell-to-Close anytime, auto ITM cash settlement at expiry) AND **Phase-2 Covered Calls & Cash-Secured Puts** (Sell-to-Open to harvest elevated IV on crashes/rebounds, share & cash escrow collateral locking, Buy-to-Close anytime, and physical share assignment on ITM expiry for full Wheel loops).
-- **Two-Way "Crash & Ride Back Up" Dynamics (`market_engine.hpp`):**
-  - Multi-factor stochastic sim with Markov macro regimes, GARCH-like volatility clustering, and panic overshoot on negative catalysts.
-  - Realistic news propagation delay → front-loaded crash + IV spike → **Hop-1 Rival spillover** → **Hop-2 Supply-chain ripple** → **gradual operational health healing & rebound** so players can profit from Puts on the crash, then sell Cash-Secured Puts / buy dip shares & Calls / write Covered Calls to ride the recovery back up.
-- **GTA VI 1.0.2.1 World-Event, Phone HUD & Insider Engine (`world_events.hpp` / `insider_engine.hpp` / `game_bridge.hpp`):**
-  - **Verified 1.0.2.1 Leonida World Data (`config/world_catalysts.json`):** 100 real Leonida POI coordinates (Fleeca, Lombank, BuckMe, RON/LTD/Globe Oil, VCIA, Burger Shot, Pollo Diablo, Taco Bomb, 24/7, Suburban, Y Hotel, Pegassi Residences, Coil EV hubs, shipping docks & warehouses), 12 fleet groups (~140 verified 1.0.2.1 vehicle models hashed via exact 64-bit MurmurHash3 `model_hash64`), 27 zone affinities, and 10 Leonida bounding-box regions.
-  - Detects explosions, active fires, robberies (cash wallet spikes + wanted/law incidents near mapped banks/stores, suppressed during story missions/cutscenes), corporate vehicle wrecks & NPC-to-player hijackings via `VISE::_POOL_SNAPSHOT`, sustained high-star chases, and thunderstorms.
-  - Emits non-save-mutating native GTA VI 1.0.2.1 **Phone HUD notifications** (`VISE::_PHONE_NOTIFY` + `VISE::_PHONE_PLAY_SOUND`, with `VISE::_SHOW_HINT` fallback) and mirrors breaking/FIB/flow posts to VISE's shared `vise::social` feed.
-  - Tracks pre-crime positioning (`$RON` Puts, rival `$LTD` Calls/CSPs, or Covered Calls opened prior to sabotage), emits `@ViceOptionsFlow` and `@FIBMarketWatch` X Finance Feed posts, and manages decaying **FIB Heat (0–100)** with configurable Light Realism effects.
-- **BuckMe Settlement & Atomic Persistence (`game_bridge.hpp` / `persistence.hpp`):**
-  - Settles whole dollars through verified VISE BuckMe natives (`VISE::_GET_BANK_BALANCE`, `VISE::_BANK_DEBIT`, `VISE::_BANK_CREDIT`, `VISE::_BANK_ROOM`, `VISE::_ADD_CASH`) while tracking sub-dollar carry cents and deferred credits.
-  - Hot-reloads `config/*.json` live without restarting GTA VI.
+## What the source includes
 
-## Connecting Your Separate UI
+- The [market catalog](config/market_catalog.json), [world events](config/world_catalysts.json) and [simulation settings](config/hoodwink.json).
+- Shares, long calls and puts, covered calls and cash-secured puts. The portfolio tracks collateral, assignment and expiry.
+- A C++20 VISE plugin with a phone overlay, expanded desk, bank settlement and local persistence. The [Luau companion](scripts/hoodwink_phone.luau) handles phone integration.
+- Offline tests and VISE SDK headers. The VISE runtime is installed separately. No other mod repository is required.
 
-You can bind a separate UI in **three ways**:
+Game captures, brand artwork, event images and the phone icon are excluded. Expect missing graphics in a source build. The Windows UI tests generate geometric PNGs in the build directory to exercise decoding, layout and rendering without those assets.
 
-1. **Zero-copy in-process C++ API (Best for 120fps DX12 `vise_draw_api_v1` UI):**
+## Build and test
+
+Use an x64 Visual Studio Developer PowerShell with MSVC, CMake 3.24+, Ninja and Windows PowerShell. Run from the repository root with a fresh build directory. No game installation is needed for these checks.
+
+```powershell
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl
+cmake --build build
+ctest --test-dir build --output-on-failure
+cmake --install build --prefix build/stage
+```
+
+The install step stages only the plugin, four configuration files, the phone script and the VISE notice. Use an empty staging directory each time. CMake leaves old files in place. Inspect any local changes to the named files before sharing. Never archive the whole build directory, which can contain diagnostics.
+
+## Install in a runner with flat plugin support
+
+1. Close the game and back up your story save. Hoodwink can change in-game balances. For updates, also back up `plugins/hoodwink/data/` and `plugins/hoodwink/config/`.
+2. Enable VISE with native plugin and Luau support. Copy the **contents** of `build/stage/` into the runner root, keeping the directory structure and VISE notice. Avoid loading a second copy through a package manager.
+3. Verify `plugins/hoodwink.asi`, `plugins/hoodwink/config/hoodwink.json` and `scripts/hoodwink_phone.luau` under that root. Put local overrides in `plugins/hoodwink/config/hoodwink.user.json` so updates can replace the defaults.
+4. In offline story mode, press **F6** for the phone or **F7** for the desk. If neither opens, check the runner log for plugin loading errors and confirm the paths above.
+
+The staged files use the flat layout. The separate Tequila helper requires a privately assembled package with a manifest and artwork. It updates both Classic and Native installations and creates a ZIP that can include local images. Keep that ZIP private pending a separate review.
+
+## Developer integration
+
+1. **In-process C++ API:**
    - Resolve `hoodwink_get_engine()` from `hoodwink.asi` (or link `hoodwink_core` directly).
    - Read immutable snapshots safely from the render thread: `auto snap = engine->snapshot();`
    - Query live option chains on demand: `auto chain = engine->option_chain("RON", OptionKind::Put, 24.0);`
@@ -36,23 +48,6 @@ You can bind a separate UI in **three ways**:
    - Subscribe to `hoodwink:snapshot`, `hoodwink:chain`, and `hoodwink:trade_result`.
 3. **Optional JSON Snapshot File:** Enable `settlement.export_ui_snapshot_json` in `config/hoodwink.json` to write `data/hoodwink_snapshot.json` atomically.
 
-## Source checkout
+## Licensing
 
-Hoodwink builds independently of the separate `gta-vi-mods` collection. CMake can use the bundled VISE headers under `third_party/vise/`. Their MIT license applies to the SDK.
-
-Artwork, game captures and the local brand manifest are excluded from Git. Some UI tests require local PNGs under `assets/logos/`, and the in-game UI uses additional images under `assets/brands/` and `assets/events/`. Use artwork you have permission to use.
-
-CMake copies local assets, scripts and configuration into the package, including ignored files. Review package contents separately before sharing any build.
-
-## Build & Test (Windows x64 MSVC + Ninja)
-
-Run from the repository root with CMake 3.24 or later.
-
-```powershell
-# From a VS x64 Developer prompt (or after invoking vcvars64.bat):
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-ctest --test-dir build --output-on-failure
-```
-
-The built plugin and configs stage automatically to `packages/hoodwink/`.
+The [VISE MIT license](third_party/vise/LICENSE) covers the bundled SDK. No first-party license is specified for Hoodwink.

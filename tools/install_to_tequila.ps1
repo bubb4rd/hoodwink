@@ -1,6 +1,6 @@
 param(
-    [string]$TequilaRoot = "D:\tequila",
-    [string]$PackageRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) "packages\hoodwink"),
+    [Parameter(Mandatory)][string]$TequilaRoot,
+    [Parameter(Mandatory)][string]$PackageRoot,
     [string]$ZipOut = (Join-Path (Split-Path -Parent $PSScriptRoot) "packages\hoodwink-0.1.0-win64.zip"),
     [switch]$PreserveConfig
 )
@@ -16,6 +16,10 @@ $scriptsSrc = Join-Path $PackageRoot "scripts"
 $brandBuckets = @("apps", "tickers", "wordmarks", "world")
 $runtimeConfigs = @("hoodwink.json", "market_catalog.json", "world_catalysts.json", "event_thumbnails.json")
 
+# Private artwork workflow only. Validate before touching either installation.
+if (-not (Test-Path (Join-Path $PackageRoot "vise.mod.json") -PathType Leaf)) {
+    throw "Expected a private package with vise.mod.json. For source builds use the README."
+}
 if (-not (Test-Path $asiSrc)) { throw "Missing built plugin: $asiSrc" }
 if (-not (Test-Path $cfgSrc)) { throw "Missing config dir: $cfgSrc" }
 if (-not (Test-Path $logosSrc)) { throw "Missing logos dir: $logosSrc" }
@@ -113,7 +117,7 @@ function Install-Target([string]$rootDir) {
     Write-Host "[OK] Installed to $rootDir (asi_match=$($hSrc -eq $hDst), configs=$nCfg, logos=$nLogos, brands=$nBrands, events=$nEvents, phone_script=$hasScript)"
 }
 
-# 1) Install into Tequila Classic (D:\tequila) and Native (D:\tequila\native)
+# 1) Install into Tequila Classic and Native
 Install-Target $TequilaRoot
 Install-Target (Join-Path $TequilaRoot "native")
 
