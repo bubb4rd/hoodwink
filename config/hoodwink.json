@@ -61,7 +61,7 @@
     "fib_disgorgement_pct": 0.08,
     "fib_clean_trade_heat_relief": 5.0,
     "fib_raid_cooldown_real_seconds": 120.0,
-    "allow_debug_hotkeys": true
+    "allow_debug_hotkeys": false
   },
   "settlement": {
     "use_buckme_bank": true,

@@ -1,11 +1,24 @@
 param(
     [Parameter(Mandatory)][string]$TequilaRoot,
     [Parameter(Mandatory)][string]$PackageRoot,
-    [string]$ZipOut = (Join-Path (Split-Path -Parent $PSScriptRoot) "packages\hoodwink-0.1.0-win64.zip"),
+    [string]$ZipOut = "",
     [switch]$PreserveConfig
 )
 
 $ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($ZipOut)) {
+    $repoRoot = Split-Path -Parent $PSScriptRoot
+    $version = "0.1.0"
+    $cmakeFile = Join-Path $repoRoot "CMakeLists.txt"
+    if (Test-Path $cmakeFile) {
+        $match = Select-String -Path $cmakeFile -Pattern 'project\(Hoodwink\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1
+        if ($match) {
+            $version = $match.Matches[0].Groups[1].Value
+        }
+    }
+    $ZipOut = Join-Path $repoRoot "packages\hoodwink-$version-win64.zip"
+}
 
 $asiSrc = Join-Path $PackageRoot "plugins\hoodwink.asi"
 $cfgSrc = Join-Path $PackageRoot "config"

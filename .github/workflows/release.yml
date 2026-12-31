@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify tag matches CMake project version
+        shell: powershell
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v([0-9]+\.[0-9]+\.[0-9]+)(-[0-9A-Za-z.-]+)?$') {
+            Write-Error "Tag '$tag' must follow semver format vX.Y.Z or vX.Y.Z-prerelease"
+            exit 1
+          }
+          $tagBase = $Matches[1]
+          $isPrerelease = [bool]$Matches[2]
+          $cmakeMatch = Select-String -Path CMakeLists.txt -Pattern 'project\(Hoodwink\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1
+          if (-not $cmakeMatch) {
+            Write-Error "Could not read project(Hoodwink VERSION ...) from CMakeLists.txt"
+            exit 1
+          }
+          $cmakeVersion = $cmakeMatch.Matches[0].Groups[1].Value
+          if ($tagBase -ne $cmakeVersion) {
+            Write-Error "Tag version '$tagBase' does not match CMakeLists.txt VERSION '$cmakeVersion'"
+            exit 1
+          }
+          "TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IS_PRERELEASE=$isPrerelease" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Configure, build, and stage with x64 MSVC
+        shell: powershell
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          Import-Module "$vs\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build --parallel 4
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ctest --test-dir build --output-on-failure --no-tests=error
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --install build --prefix build/stage
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Package flat VISE release archive
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $zipName = "hoodwink-$env:TAG-win64.zip"
+          $zipPath = Join-Path "dist" $zipName
+          Compress-Archive -Path "build/stage/*" -DestinationPath $zipPath -CompressionLevel Optimal
+          $hash = (Get-FileHash -Algorithm SHA256 -Path $zipPath).Hash.ToLowerInvariant()
+          "$hash  $zipName" | Out-File -FilePath "dist/SHA256SUMS.txt" -Encoding ascii
+
+      - name: Publish GitHub Release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zipPath = "dist/hoodwink-$env:TAG-win64.zip"
+          $args = @(
+            "release", "create", $env:TAG,
+            $zipPath, "dist/SHA256SUMS.txt",
+            "--title", "Hoodwink $env:TAG",
+            "--generate-notes"
+          )
+          if ($env:IS_PRERELEASE -eq "True") {
+            $args += "--prerelease"
+          }
+          & gh @args
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

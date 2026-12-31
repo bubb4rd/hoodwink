@@ -6,6 +6,10 @@
 
 #include <vise.hpp>
 
+#ifndef HOODWINK_VERSION
+#define HOODWINK_VERSION "0.1.0"
+#endif
+
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -896,7 +900,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host_api, vise_plugin_info_v1* info)
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = (host_api->abi_minor < VISE_ABI_MINOR) ? host_api->abi_minor : VISE_ABI_MINOR;
     info->name = vise::view("Hoodwink");
-    info->version = vise::view("0.1.0");
+    info->version = vise::view(HOODWINK_VERSION);
     info->author = vise::view("Hoodwink");
 
     auto rt = std::make_unique<PluginRuntime>();
@@ -952,7 +956,8 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host_api, vise_plugin_info_v1* info)
         (void)rt->host.subscribe_event("hoodwink:luau_heartbeat", &on_event_luau_heartbeat, rt.get(), &rt->evt_luau_hb_handle);
     }
 
-    rt->host.log(VISE_LOG_INFO, "[Hoodwink] 0.1.0 initialized (ABI 1." +
+    rt->host.log(VISE_LOG_INFO, std::string("[Hoodwink] ") + HOODWINK_VERSION +
+                                    " initialized (ABI 1." +
                                     std::to_string(host_api->abi_minor) + ", " +
                                     std::to_string(rt->engine.market().ticker_count()) +
                                     " tickers, " + std::to_string(loaded_logos) +
@@ -964,7 +969,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host_api, vise_plugin_info_v1* info)
     // Emit lightweight diagnostics snapshot for one-file mod support & triage.
     {
         hoodwink::JsonValue::Object diag;
-        diag["version"] = "0.1.0";
+        diag["version"] = HOODWINK_VERSION;
         diag["abi_major"] = static_cast<int>(host_api->abi_major);
         diag["abi_minor"] = static_cast<int>(host_api->abi_minor);
         diag["tickers_loaded"] = static_cast<int64_t>(rt->engine.market().ticker_count());

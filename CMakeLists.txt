@@ -98,6 +98,7 @@ add_library(hoodwink MODULE
 )
 target_link_libraries(hoodwink PRIVATE hoodwink_game hoodwink_ui)
 target_compile_features(hoodwink PRIVATE cxx_std_20)
+target_compile_definitions(hoodwink PRIVATE HOODWINK_VERSION="${PROJECT_VERSION}")
 
 if(WIN32)
     set(_plugin_suffix ".asi")
