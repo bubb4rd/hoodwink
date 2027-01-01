@@ -265,38 +265,9 @@ void emit_compact_snapshot(PluginRuntime& rt)
     auto snap = rt.engine.snapshot();
     if (!snap)
         return;
-    std::string payload = hoodwink::snapshot_to_json(*snap).dump(false, 0);
-    if (payload.size() >= VISE_EVENT_MAX_PAYLOAD_BYTES) {
-        hoodwink::UiSnapshot slim = *snap;
-        for (auto& t : slim.tickers)
-            t.sparkline.clear();
-        if (slim.feed.size() > 8)
-            slim.feed.resize(8);
-        payload = hoodwink::snapshot_to_json(slim).dump(false, 0);
-        if (payload.size() >= VISE_EVENT_MAX_PAYLOAD_BYTES) {
-            for (auto& t : slim.tickers) {
-                t.catalyst_hint.clear();
-                t.rivals.clear();
-                t.downstream.clear();
-            }
-            if (slim.feed.size() > 6)
-                slim.feed.resize(6);
-            payload = hoodwink::snapshot_to_json(slim).dump(false, 0);
-            if (payload.size() >= VISE_EVENT_MAX_PAYLOAD_BYTES) {
-                for (auto& t : slim.tickers) {
-                    t.name.clear();
-                    t.accent_hex.clear();
-                }
-                if (slim.feed.size() > 2)
-                    slim.feed.resize(2);
-                slim.upcoming_catalysts.clear();
-                payload = hoodwink::snapshot_to_json(slim).dump(false, 0);
-            }
-        }
-    }
-    if (payload.size() < VISE_EVENT_MAX_PAYLOAD_BYTES) {
+    const auto payload = hoodwink::snapshot_event_payload(*snap, VISE_EVENT_MAX_PAYLOAD_BYTES);
+    if (!payload.empty())
         rt.host.emit_event("hoodwink:snapshot", payload, VISE_EVENT_EMIT_EXCLUDE_SELF);
-    }
 }
 
 void VISE_CALL on_event_cmd(void* user, vise_str_view_t /*name*/, vise_str_view_t payload)
@@ -732,13 +703,11 @@ void VISE_CALL on_tick(void* user, double dt_seconds)
 
     // 8) Flush optional native phone HUD banners, scheduled SMS digest, & social feed mirroring.
     const auto snap = rt->engine.snapshot();
-    if (rt->notifications) {
-        const auto alerts = rt->engine.recent_alerts_copy();
-        const auto feed = rt->engine.feed_copy();
+    if (rt->notifications && snap) {
+        // Reuse the immutable feed while continuing to service delayed banners every tick.
         (void)rt->notifications->flush_copied(
-            alerts, feed, cfg_now, rt->real_clock, rt->overlay.is_open());
-        if (snap) {
-            if (rt->notifications->flush_sms_digest(
+            snap->recent_alerts, snap->feed, cfg_now, rt->real_clock, rt->overlay.is_open());
+        if (rt->notifications->flush_sms_digest(
                     *snap, cfg_now, rt->real_clock, rt->overlay.is_open(), /*suppress_native_popup=*/true)) {
                 hoodwink::DeskSmsMessage dm;
                 const hoodwink::UiTickerView* top1 = nullptr;
@@ -787,7 +756,6 @@ void VISE_CALL on_tick(void* user, double dt_seconds)
                 }
                 dm.duration_sec = 5.5f;
                 rt->overlay.push_desk_sms(std::move(dm));
-            }
         }
     }
 
@@ -926,7 +894,8 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host_api, vise_plugin_info_v1* info)
     const size_t loaded_logos = rt->overlay.initialize(logos_dir);
     const hoodwink::EngineConfig init_cfg = rt->engine.config_copy();
     rt->overlay.set_live_hud_enabled(init_cfg.notifications.live_hud_widget_enabled);
-    rt->notifications->sync_baseline(rt->engine.recent_alerts_copy(), rt->engine.feed_copy());
+    if (const auto snap = rt->engine.snapshot())
+        rt->notifications->sync_baseline(snap->recent_alerts, snap->feed);
     rt->allow_debug_hotkeys.store(
         init_cfg.insider.allow_debug_hotkeys, std::memory_order_release);
     rt->overlay.set_debug_hotkeys_enabled(init_cfg.insider.allow_debug_hotkeys);
