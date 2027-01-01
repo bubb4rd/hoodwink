@@ -987,42 +987,30 @@ TradeResult HoodwinkEngine::execute_command(const UiCommand& cmd)
                         ? c.strike
                         : std::max(1.0, std::round(st->price));
                     const double leg_spread = extra_spread + market_.session_spread_adjustment(tid);
-                    const TradeResult call_r = portfolio_.buy_option(
-                        market_, tid, OptionKind::Call, strike, c.expiry_hours, c.contracts, leg_spread);
-                    if (!call_r.ok) {
-                        res = call_r;
-                    } else {
-                        const TradeResult put_r = portfolio_.buy_option(
-                            market_, tid, OptionKind::Put, strike, c.expiry_hours, c.contracts, leg_spread);
-                        if (!put_r.ok) {
-                            (void)portfolio_.close_option(market_, call_r.position_id, 0, 0.0);
-                            res.ok = false;
-                            res.error = "Insufficient funds for both straddle legs: " + put_r.error;
-                        } else {
-                            res.ok = true;
-                            res.position_id = call_r.position_id;
-                            res.filled_quantity = call_r.filled_quantity;
-                            res.fill_price = std::round((call_r.fill_price + put_r.fill_price) * 100.0) / 100.0;
-                            res.cash_delta = std::round((call_r.cash_delta + put_r.cash_delta) * 100.0) / 100.0;
-                            res.client_order_id = c.client_order_id;
-                            insider_.record_player_open(
-                                market_.game_minutes(), real_clock_sec_, tid, true,
-                                OptionKind::Call, strike, c.expiry_hours, call_r.filled_quantity,
-                                std::abs(call_r.cash_delta), OptionSide::Long, call_r.position_id);
-                            insider_.record_player_open(
-                                market_.game_minutes(), real_clock_sec_, tid, true,
-                                OptionKind::Put, strike, c.expiry_hours, put_r.filled_quantity,
-                                std::abs(put_r.cash_delta), OptionSide::Long, put_r.position_id);
-                            char msg[192];
-                            std::snprintf(msg, sizeof(msg),
-                                          "Opened %dx $%s $%.0f Straddle (%.0fH) — $%.0f",
-                                          call_r.filled_quantity, c.symbol.c_str(), strike,
-                                          c.expiry_hours, std::abs(res.cash_delta));
-                            insider_.push_hud_alert(FeedCategory::TradeFill, c.symbol, msg, real_clock_sec_);
-                            dirty_save_ = true;
-                        }
+                    const auto legs = portfolio_.buy_straddle(
+                        market_, tid, strike, c.expiry_hours, c.contracts, leg_spread);
+                    res = legs.combined;
+                    if (res.ok) {
+                        const auto& call_r = legs.call;
+                        const auto& put_r = legs.put;
+                        insider_.record_player_open(
+                            market_.game_minutes(), real_clock_sec_, tid, true,
+                            OptionKind::Call, strike, c.expiry_hours, call_r.filled_quantity,
+                            std::abs(call_r.cash_delta), OptionSide::Long, call_r.position_id);
+                        insider_.record_player_open(
+                            market_.game_minutes(), real_clock_sec_, tid, true,
+                            OptionKind::Put, strike, c.expiry_hours, put_r.filled_quantity,
+                            std::abs(put_r.cash_delta), OptionSide::Long, put_r.position_id);
+                        char msg[192];
+                        std::snprintf(msg, sizeof(msg),
+                                      "Opened %dx $%s $%.0f Straddle (%.0fH) — $%.0f",
+                                      call_r.filled_quantity, c.symbol.c_str(), strike,
+                                      c.expiry_hours, std::abs(res.cash_delta));
+                        insider_.push_hud_alert(FeedCategory::TradeFill, c.symbol, msg, real_clock_sec_);
+                        dirty_save_ = true;
                     }
                 }
+                res.client_order_id = c.client_order_id;
             } else if constexpr (std::is_same_v<T, CmdRetainFibCounsel>) {
                 if (insider_.fib_heat() < 1.0) {
                     res.ok = false;

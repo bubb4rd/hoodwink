@@ -373,6 +373,65 @@ TradeResult PortfolioEngine::buy_option(MarketEngine& market,
                                         int32_t contracts,
                                         double extra_spread_pct)
 {
+    LongOptionPlan plan;
+    auto fill = prepare_long_option(market, ticker, kind, strike, expiry_hours, contracts, extra_spread_pct, plan);
+    if (!fill.ok)
+        return fill;
+    TradeResult failure;
+    if (!debit_with_carry(-fill.cash_delta, &failure.error)) {
+        if (failure.error.empty())
+            failure.error = "Insufficient BuckMe funds for option premium";
+        return failure;
+    }
+    commit_long_option(market, std::move(plan), fill);
+    return fill;
+}
+
+PortfolioEngine::StraddleResult PortfolioEngine::buy_straddle(
+    MarketEngine& market, TickerId ticker, double strike, double expiry_hours,
+    int32_t contracts, double extra_spread_pct)
+{
+    // Both legs use the same pre-trade market. No compensating sale can undo
+    // a merged call without also changing its cost basis and expiry.
+    LongOptionPlan call_plan, put_plan;
+    StraddleResult result;
+    auto& combined = result.combined;
+    auto call = prepare_long_option(market, ticker, OptionKind::Call, strike, expiry_hours,
+                                    contracts, extra_spread_pct, call_plan);
+    auto put = prepare_long_option(market, ticker, OptionKind::Put, strike, expiry_hours,
+                                   contracts, extra_spread_pct, put_plan);
+    if (!call.ok || !put.ok) {
+        combined.error = !call.ok ? call.error : put.error;
+        return result;
+    }
+    const size_t slots = options_.size() + (call_plan.position.id == 0) + (put_plan.position.id == 0);
+    if (slots > static_cast<size_t>(config_.options.max_open_option_positions)) {
+        combined.error = "Maximum open option positions reached";
+        return result;
+    }
+    options_.reserve(slots);
+    const double cost = round2(-call.cash_delta - put.cash_delta);
+    if (!debit_with_carry(cost, &combined.error)) {
+        if (combined.error.empty())
+            combined.error = "Insufficient BuckMe funds for both straddle legs";
+        return result;
+    }
+    commit_long_option(market, std::move(call_plan), call);
+    commit_long_option(market, std::move(put_plan), put);
+    combined.ok = true;
+    combined.position_id = call.position_id;
+    combined.filled_quantity = contracts;
+    combined.fill_price = round2(call.fill_price + put.fill_price);
+    combined.cash_delta = -cost;
+    result.call = std::move(call);
+    result.put = std::move(put);
+    return result;
+}
+
+TradeResult PortfolioEngine::prepare_long_option(
+    const MarketEngine& market, TickerId ticker, OptionKind kind, double strike,
+    double expiry_hours, int32_t contracts, double extra_spread_pct, LongOptionPlan& plan) const
+{
     TradeResult res;
     if (contracts <= 0 || contracts > kMaxOptionContracts) {
         res.error = "Contract count must be between 1 and 50,000";
@@ -437,34 +496,23 @@ TradeResult PortfolioEngine::buy_option(MarketEngine& market,
         return res;
     }
 
-    std::string bank_err;
-    if (!debit_with_carry(total_cost, &bank_err)) {
-        res.error = bank_err.empty() ? "Insufficient BuckMe funds for option premium" : bank_err;
-        return res;
-    }
-
-    uint64_t pos_id = 0;
+    auto& pos = plan.position;
     if (existing != options_.end()) {
+        plan.index = static_cast<size_t>(existing - options_.begin());
+        pos = *existing;
         const int32_t prev_contracts = existing->contracts;
         const double prev_cost = existing->avg_entry_contract_cost * static_cast<double>(prev_contracts);
         const double new_total = static_cast<double>(prev_contracts + contracts);
-        existing->contracts = prev_contracts + contracts;
-        existing->avg_entry_contract_cost = round2((prev_cost + total_cost) / new_total);
+        pos.contracts = prev_contracts + contracts;
+        pos.avg_entry_contract_cost = round2((prev_cost + total_cost) / new_total);
         // Weighted average expiry prevents rolling a large stack forward by adding 1 contract.
-        existing->expiry_game_minutes =
+        pos.expiry_game_minutes =
             (existing->expiry_game_minutes * static_cast<double>(prev_contracts) +
              expiry_min * static_cast<double>(contracts)) /
             new_total;
-        existing->entry_iv = (existing->entry_iv * static_cast<double>(prev_contracts) +
-                              quote.effective_iv * static_cast<double>(contracts)) /
-                             new_total;
-        existing->entry_spot = round2((existing->entry_spot * static_cast<double>(prev_contracts) +
-                                       st->price * static_cast<double>(contracts)) /
-                                      new_total);
-        pos_id = existing->id;
+        pos.entry_iv = (existing->entry_iv * prev_contracts + quote.effective_iv * contracts) / new_total;
+        pos.entry_spot = round2((existing->entry_spot * prev_contracts + st->price * contracts) / new_total);
     } else {
-        OptionPosition pos;
-        pos.id = next_id_++;
         pos.ticker = ticker;
         pos.symbol = def->symbol;
         pos.kind = kind;
@@ -477,19 +525,28 @@ TradeResult PortfolioEngine::buy_option(MarketEngine& market,
         pos.avg_entry_contract_cost = fill_contract_cost;
         pos.entry_iv = quote.effective_iv;
         pos.entry_spot = st->price;
-        pos_id = pos.id;
-        options_.push_back(std::move(pos));
     }
 
-    market.record_order_flow(ticker, total_cost, kind == OptionKind::Call, true);
-
     res.ok = true;
-    res.position_id = pos_id;
     res.filled_quantity = contracts;
     res.cash_delta = -total_cost;
     res.fill_price = fill_contract_cost;
     res.slippage_pct = slip * 100.0;
     return res;
+}
+
+void PortfolioEngine::commit_long_option(MarketEngine& market, LongOptionPlan&& plan, TradeResult& fill)
+{
+    auto& pos = plan.position;
+    market.record_order_flow(pos.ticker, -fill.cash_delta, pos.kind == OptionKind::Call, true);
+    if (pos.id == 0) {
+        pos.id = next_id_++;
+        fill.position_id = pos.id;
+        options_.push_back(std::move(pos));
+    } else {
+        fill.position_id = pos.id;
+        options_[plan.index] = std::move(pos);
+    }
 }
 
 TradeResult PortfolioEngine::write_covered_call(MarketEngine& market,

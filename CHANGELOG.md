@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Phone confirmation respects the selected order type. Share limit buys now check the fill price after slippage and spread. Resting fills count toward insider activity, and failed executions report cancellations.
+- Rejected straddles preserve existing calls and cash. Both legs now settle with one debit.
 - FIB counsel requires the full fee through both the desk and SMS. A stale reply cannot charge a clean ledger.
 - Large VISE snapshots now reduce detail to fit the event limit. Consumers should check `snapshot_detail` before reading optional arrays.
 - Fixed phone navigation back to Places, trigger paging, duplicate keyboard input and controller detection with virtual pads.

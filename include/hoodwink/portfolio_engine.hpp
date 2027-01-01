@@ -88,6 +88,14 @@ public:
                            int32_t contracts,
                            double extra_spread_pct = 0.0);
 
+    struct StraddleResult {
+        TradeResult combined;
+        TradeResult call;
+        TradeResult put;
+    };
+    StraddleResult buy_straddle(MarketEngine& market, TickerId ticker, double strike,
+                                double expiry_hours, int32_t contracts, double extra_spread_pct);
+
     // Phase-2 Option Writing: Covered Calls & Cash-Secured Puts (sell to open, buy to close anytime,
     // physical assignment on ITM expiry for full "Wheel" crash-and-rebound income loops!)
     TradeResult write_covered_call(MarketEngine& market,
@@ -202,6 +210,14 @@ public:
     [[nodiscard]] uint64_t next_id() const noexcept { return next_id_; }
 
 private:
+    struct LongOptionPlan {
+        OptionPosition position;
+        size_t index = 0;
+    };
+    TradeResult prepare_long_option(const MarketEngine& market, TickerId ticker, OptionKind kind,
+                                    double strike, double expiry_hours, int32_t contracts,
+                                    double extra_spread_pct, LongOptionPlan& plan) const;
+    void commit_long_option(MarketEngine& market, LongOptionPlan&& plan, TradeResult& fill);
     bool debit_with_carry(double exact_dollars, std::string* error_out);
     void credit_with_carry(double exact_dollars);
     void push_history(ClosedTradeRecord rec);
