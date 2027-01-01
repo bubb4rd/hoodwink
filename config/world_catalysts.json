@@ -932,17 +932,28 @@
     { "id": "amitec_tower_downtown", "label": "Amitec Insurance Plaza", "ticker": "AMT", "kind": "office", "x": -480.0, "y": -110.0, "z": 3.5, "radius_m": 85.0, "severity_mult": 1.20 },
     { "id": "lfb_chaceys_vice_beach", "label": "Chacey's & Marbles Strip (LFB)", "ticker": "LFB", "kind": "restaurant", "x": 1590.0, "y": 620.0, "z": 3.8, "radius_m": 80.0, "severity_mult": 1.20 },
 
-    { "id": "bikr_ambrosia_compound", "label": "Copperheads Clubhouse - Ambrosia", "ticker": "BIKR", "kind": "gang_turf", "x": -2840.0, "y": 3890.0, "z": 21.0, "radius_m": 110.0, "severity_mult": 1.30 },
-    { "id": "bikr_ambrosia_scrapyard", "label": "Ambrosia Biker Stash Yard", "ticker": "BIKR", "kind": "gang_turf", "x": -3310.0, "y": 3120.0, "z": 16.5, "radius_m": 110.0, "severity_mult": 1.25 },
+    { "id": "bikr_hog_stars_garage", "label": "Hog Stars Garage - Ambrosia", "ticker": "BIKR", "kind": "gang_turf", "x": -2761.0, "y": 4040.0, "z": 24.0, "radius_m": 115.0, "severity_mult": 1.30 },
+    { "id": "bikr_irons_building_supply", "label": "Irons Building Supply - Ambrosia", "ticker": "BIKR", "kind": "gang_turf", "x": -3028.6, "y": 3954.1, "z": 22.0, "radius_m": 115.0, "severity_mult": 1.30 },
+    { "id": "bikr_farm_fix_meth_lab", "label": "Farm Fix Meth Lab - Ambrosia", "ticker": "BIKR", "kind": "gang_turf", "x": -1191.9, "y": 3712.3, "z": 20.0, "radius_m": 115.0, "severity_mult": 1.25 },
 
-    { "id": "yayo_little_cuba_stash", "label": "Narcos Supply House - Little Cuba", "ticker": "YAYO", "kind": "gang_turf", "x": -1120.0, "y": 140.0, "z": 4.5, "radius_m": 100.0, "severity_mult": 1.30 },
-    { "id": "yayo_southside_warehouse", "label": "Southside Cartel Drop", "ticker": "YAYO", "kind": "gang_turf", "x": -1590.0, "y": -1690.0, "z": 6.0, "radius_m": 105.0, "severity_mult": 1.25 },
+    { "id": "yayo_casa_guardia", "label": "Casa Guardia - Little Cuba", "ticker": "YAYO", "kind": "gang_turf", "x": -1121.5, "y": 384.0, "z": 4.5, "radius_m": 105.0, "severity_mult": 1.30 },
+    { "id": "yayo_saber_shipping_yard", "label": "Saber Shipping Yard - Little Cuba", "ticker": "YAYO", "kind": "gang_turf", "x": -1413.2, "y": 176.2, "z": 4.0, "radius_m": 110.0, "severity_mult": 1.30 },
+    { "id": "yayo_saber_shipping_facility", "label": "Saber Shipping Facility - Balsero", "ticker": "YAYO", "kind": "gang_turf", "x": -1533.9, "y": 573.8, "z": 4.5, "radius_m": 110.0, "severity_mult": 1.30 },
+    { "id": "yayo_leonida_carrier_warehouse", "label": "Leonida Carrier Warehouse - Balsero", "ticker": "YAYO", "kind": "gang_turf", "x": -2342.6, "y": 687.6, "z": 5.5, "radius_m": 115.0, "severity_mult": 1.25 },
+    { "id": "yayo_janjaks_garage", "label": "JanJak's Garage - Rockridge", "ticker": "YAYO", "kind": "gang_turf", "x": -1258.3, "y": 1195.1, "z": 5.0, "radius_m": 105.0, "severity_mult": 1.30 },
+    { "id": "yayo_parlor_apartments", "label": "Parlor Apartments - Rockridge", "ticker": "YAYO", "kind": "gang_turf", "x": -1328.7, "y": 693.6, "z": 5.0, "radius_m": 105.0, "severity_mult": 1.25 },
+    { "id": "yayo_la_perle_trap_house", "label": "La Perle Trap House - La Perle", "ticker": "YAYO", "kind": "gang_turf", "x": -775.5, "y": 1700.5, "z": 5.5, "radius_m": 105.0, "severity_mult": 1.30 },
+    { "id": "yayo_sound4sound_studio", "label": "Sound4Sound Studio - Stockyard", "ticker": "YAYO", "kind": "gang_turf", "x": -379.2, "y": 1914.3, "z": 5.0, "radius_m": 105.0, "severity_mult": 1.25 },
 
-    { "id": "gatr_key_lento_marina", "label": "Smugglers Cove - Key Lento", "ticker": "GATR", "kind": "gang_turf", "x": -2510.0, "y": -5980.0, "z": 3.5, "radius_m": 115.0, "severity_mult": 1.30 },
-    { "id": "gatr_grassrivers_airboat", "label": "Grassrivers Airboat Drop", "ticker": "GATR", "kind": "gang_turf", "x": -4620.0, "y": -3480.0, "z": 4.0, "radius_m": 115.0, "severity_mult": 1.25 },
+    { "id": "gatr_manatee_motel", "label": "Manatee Motel - Grassrivers", "ticker": "GATR", "kind": "gang_turf", "x": -3016.7, "y": -4114.4, "z": 5.0, "radius_m": 115.0, "severity_mult": 1.30 },
+    { "id": "gatr_sunrise_rv_park", "label": "Sunrise RV Park - Cottonmouth Lake", "ticker": "GATR", "kind": "gang_turf", "x": -3481.2, "y": -4486.7, "z": 4.5, "radius_m": 115.0, "severity_mult": 1.30 },
+    { "id": "gatr_palmer_fishing_warehouse", "label": "Palmer Fishing Warehouse - Watson Bay", "ticker": "GATR", "kind": "gang_turf", "x": -5368.2, "y": -3136.2, "z": 3.5, "radius_m": 115.0, "severity_mult": 1.30 },
+    { "id": "gatr_watson_bay_safehouse", "label": "Watson Bay Safehouse - Watson Bay", "ticker": "GATR", "kind": "gang_turf", "x": -4583.6, "y": -2938.4, "z": 4.0, "radius_m": 110.0, "severity_mult": 1.25 },
 
-    { "id": "gell_port_gellhorn_strip", "label": "Gellhorn Outlaw Motel Strip", "ticker": "GELL", "kind": "gang_turf", "x": -6240.0, "y": 3440.0, "z": 8.5, "radius_m": 110.0, "severity_mult": 1.30 },
-    { "id": "gell_gellhorn_pawn_row", "label": "Port Gellhorn Pawn & Chop Row", "ticker": "GELL", "kind": "gang_turf", "x": -5880.0, "y": 3620.0, "z": 12.0, "radius_m": 105.0, "severity_mult": 1.25 }
+    { "id": "gell_kingpin_bowling", "label": "Kingpin Bowling - Port Gellhorn", "ticker": "GELL", "kind": "gang_turf", "x": -6414.8, "y": 3215.7, "z": 9.0, "radius_m": 110.0, "severity_mult": 1.30 },
+    { "id": "gell_june_warehouse", "label": "June Warehouse - Port Gellhorn", "ticker": "GELL", "kind": "gang_turf", "x": -6510.2, "y": 3555.0, "z": 5.3, "radius_m": 115.0, "severity_mult": 1.30 },
+    { "id": "gell_la_cascara_motel", "label": "La Cascara Motel - Port Gellhorn", "ticker": "GELL", "kind": "gang_turf", "x": -6881.0, "y": 3950.1, "z": 6.0, "radius_m": 110.0, "severity_mult": 1.30 },
+    { "id": "gell_brooks_boatworks", "label": "Brooks Boatworks - Port Gellhorn", "ticker": "GELL", "kind": "gang_turf", "x": -6573.2, "y": 4327.7, "z": 4.5, "radius_m": 115.0, "severity_mult": 1.30 }
   ],
   "macro_event_rules": {
     "pursuit_wanted_stars_min": 3,

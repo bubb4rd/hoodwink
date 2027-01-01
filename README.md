@@ -33,7 +33,7 @@ A live stock market, options, and insider-trading mod for offline Grand Theft Au
 
 Hoodwink ties Leonida's stock market to what you actually do in the world, all from **Lucia and Jason's smartphone**. You also get a full-screen trading desk (`F7`) whenever you want a wider view to plan your next move.
 
-- **Move prices yourself.** Rob Fleeca branches, torch RON Oil depots, hijack GoPostal vans, or cause chaos across **126 mapped Leonida locations** and **27 vehicle fleets**. The market reacts to what you hit.
+- **Move prices yourself.** Rob Fleeca branches, torch RON Oil depots, hijack GoPostal vans, or cause chaos across **137 mapped Leonida locations** and **27 vehicle fleets**. The market reacts to what you hit.
 - **61 tickers across 17 sectors.** Trade fuel, banks, logistics, fast food, airlines, security firms, nightlife, crypto, and ETFs. Hurting one company lifts its rivals and drags down the businesses that depend on it.
 - **Trade the crash and the recovery.** Buy **Puts** before a hit to profit as a stock drops, buy **Calls** on its biggest competitor, then buy the dip or sell **Covered Calls** and **Cash-Secured Puts** while the company recovers.
 - **Real BuckMe payouts.** Trades pull from and settle straight into your in-game **BuckMe** bank account. Hoodwink stores positions separately, but trades can change your story balance.
