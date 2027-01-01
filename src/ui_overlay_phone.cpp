@@ -92,6 +92,8 @@ struct RawGamepadState {
     bool extra = false;    // Y / Triangle
     bool lb = false;       // LB / L1
     bool rb = false;       // RB / R1
+    bool page_up = false;  // LT / L2
+    bool page_down = false;// RT / R2
 };
 
 RawGamepadState sample_native_gamepad() noexcept
@@ -104,12 +106,15 @@ RawGamepadState sample_native_gamepad() noexcept
     using FnGetGamepadButton = bool (*)(void*, int);
     using FnGetGamepadAxis = int16_t (*)(void*, int);
     using FnFree = void (*)(void*);
+    using FnVoid = void (*)();
 
     static FnGetGamepads fn_get_gamepads = nullptr;
     static FnGetGamepadFromID fn_from_id = nullptr;
     static FnGetGamepadButton fn_btn = nullptr;
     static FnGetGamepadAxis fn_axis = nullptr;
     static FnFree fn_free = nullptr;
+    static FnVoid fn_lock_joysticks = nullptr;
+    static FnVoid fn_unlock_joysticks = nullptr;
 
     if (!s_sdl_probed) {
         s_sdl_probed = true;
@@ -119,10 +124,14 @@ RawGamepadState sample_native_gamepad() noexcept
             fn_btn = reinterpret_cast<FnGetGamepadButton>(GetProcAddress(sdl, "SDL_GetGamepadButton"));
             fn_axis = reinterpret_cast<FnGetGamepadAxis>(GetProcAddress(sdl, "SDL_GetGamepadAxis"));
             fn_free = reinterpret_cast<FnFree>(GetProcAddress(sdl, "SDL_free"));
+            fn_lock_joysticks = reinterpret_cast<FnVoid>(GetProcAddress(sdl, "SDL_LockJoysticks"));
+            fn_unlock_joysticks = reinterpret_cast<FnVoid>(GetProcAddress(sdl, "SDL_UnlockJoysticks"));
         }
     }
 
     if (fn_get_gamepads && fn_from_id && fn_btn && fn_axis && fn_free) {
+        if (fn_lock_joysticks && fn_unlock_joysticks)
+            fn_lock_joysticks();
         int count = 0;
         if (uint32_t* ids = fn_get_gamepads(&count)) {
             for (int i = 0; i < count; ++i) {
@@ -144,18 +153,23 @@ RawGamepadState sample_native_gamepad() noexcept
                 const int16_t lx = fn_axis(gp, 0);
                 const int16_t ly = fn_axis(gp, 1);
                 const int16_t ry = fn_axis(gp, 3);
+                const int16_t lt = fn_axis(gp, 4);
+                const int16_t rt = fn_axis(gp, 5);
                 if (ly < -18000 || ry < -18000) out.up = true;
                 if (ly >  18000 || ry >  18000) out.down = true;
                 if (lx < -18000) out.left = true;
                 if (lx >  18000) out.right = true;
+                if (lt >  12000) out.page_up = true;
+                if (rt >  12000) out.page_down = true;
             }
             fn_free(ids);
         }
+        if (fn_lock_joysticks && fn_unlock_joysticks)
+            fn_unlock_joysticks();
     }
 
-    if (out.any_connected)
-        return out;
-
+    // Always also sample XInput (OR'd with SDL3) so a virtual/secondary SDL3 pad
+    // (such as vise-mnk's VISE Virtual Controller) can never shadow a physical Xbox pad!
     struct XInputGamepad {
         WORD wButtons;
         BYTE bLeftTrigger;
@@ -187,16 +201,18 @@ RawGamepadState sample_native_gamepad() noexcept
             if (fn_xi_get(slot, &xs) == ERROR_SUCCESS) {
                 out.any_connected = true;
                 const WORD b = xs.Gamepad.wButtons;
-                out.up     = out.up     || ((b & 0x0001u) != 0) || xs.Gamepad.sThumbLY >  18000 || xs.Gamepad.sThumbRY >  18000;
-                out.down   = out.down   || ((b & 0x0002u) != 0) || xs.Gamepad.sThumbLY < -18000 || xs.Gamepad.sThumbRY < -18000;
-                out.left   = out.left   || ((b & 0x0004u) != 0) || xs.Gamepad.sThumbLX < -18000;
-                out.right  = out.right  || ((b & 0x0008u) != 0) || xs.Gamepad.sThumbLX >  18000;
-                out.lb     = out.lb     || ((b & 0x0100u) != 0);
-                out.rb     = out.rb     || ((b & 0x0200u) != 0);
-                out.accept = out.accept || ((b & 0x1000u) != 0);
-                out.back   = out.back   || ((b & 0x2000u) != 0);
-                out.alt    = out.alt    || ((b & 0x4000u) != 0);
-                out.extra  = out.extra  || ((b & 0x8000u) != 0);
+                out.up        = out.up        || ((b & 0x0001u) != 0) || xs.Gamepad.sThumbLY >  18000 || xs.Gamepad.sThumbRY >  18000;
+                out.down      = out.down      || ((b & 0x0002u) != 0) || xs.Gamepad.sThumbLY < -18000 || xs.Gamepad.sThumbRY < -18000;
+                out.left      = out.left      || ((b & 0x0004u) != 0) || xs.Gamepad.sThumbLX < -18000;
+                out.right     = out.right     || ((b & 0x0008u) != 0) || xs.Gamepad.sThumbLX >  18000;
+                out.lb        = out.lb        || ((b & 0x0100u) != 0);
+                out.rb        = out.rb        || ((b & 0x0200u) != 0);
+                out.accept    = out.accept    || ((b & 0x1000u) != 0);
+                out.back      = out.back      || ((b & 0x2000u) != 0);
+                out.alt       = out.alt       || ((b & 0x4000u) != 0);
+                out.extra     = out.extra     || ((b & 0x8000u) != 0);
+                out.page_up   = out.page_up   || (xs.Gamepad.bLeftTrigger  > 110u);
+                out.page_down = out.page_down || (xs.Gamepad.bRightTrigger > 110u);
             }
         }
     }
@@ -788,7 +804,7 @@ void HoodwinkOverlay::transition_phone_screen_locked(PhoneScreen next, int dir)
 bool HoodwinkOverlay::needs_3d_phone_redraw(uint64_t snap_rev) const noexcept
 {
     std::lock_guard<std::mutex> lock(state_mutex_);
-    if (snap_rev != last_3d_snap_rev_)
+    if (snap_rev != last_3d_snap_rev_ || !pending_nav_actions_.empty())
         return true;
     const uint64_t now_ms = monotonic_ms();
     if (last_ui_activity_ms_ > 0 && now_ms >= last_ui_activity_ms_ && (now_ms - last_ui_activity_ms_) < 900u)
@@ -1670,6 +1686,7 @@ void HoodwinkOverlay::poll_keyboard_hotkeys_locked(uint64_t now_ms)
 #ifdef _WIN32
     if (!is_foreground_current_process()) {
         prev_polled_keys_.fill(false);
+        polled_key_fired_.fill(false);
         return;
     }
     static constexpr uint32_t kKeys[23] = {
@@ -1694,6 +1711,7 @@ void HoodwinkOverlay::poll_keyboard_hotkeys_locked(uint64_t now_ms)
         if (down) {
             if (!prev_polled_keys_[static_cast<size_t>(i)]) {
                 prev_polled_keys_[static_cast<size_t>(i)] = true;
+                polled_key_fired_[static_cast<size_t>(i)] = true;
                 key_next_repeat_ms_[static_cast<size_t>(i)] = now_ms + 320u;
                 handle_key_locked(kKeys[i], now_ms);
             } else if (is_dir && now_ms >= key_next_repeat_ms_[static_cast<size_t>(i)]) {
@@ -1702,12 +1720,14 @@ void HoodwinkOverlay::poll_keyboard_hotkeys_locked(uint64_t now_ms)
             }
         } else {
             prev_polled_keys_[static_cast<size_t>(i)] = false;
+            polled_key_fired_[static_cast<size_t>(i)] = false;
             key_next_repeat_ms_[static_cast<size_t>(i)] = 0u;
         }
     }
     if (!any_ui_open) {
         for (size_t i = 3; i < prev_polled_keys_.size(); ++i) {
             prev_polled_keys_[i] = false;
+            polled_key_fired_[i] = false;
             key_next_repeat_ms_[i] = 0u;
         }
     }
@@ -1749,23 +1769,23 @@ void HoodwinkOverlay::poll_gamepad_locked(uint64_t now_ms)
         return;
     }
 
-    const bool cur[10] = {
+    const bool cur[12] = {
         gp.up, gp.down, gp.left, gp.right,
         gp.accept, gp.back, gp.alt, gp.extra,
-        gp.lb, gp.rb
+        gp.lb, gp.rb, gp.page_up, gp.page_down
     };
-    static constexpr UiNavAction kActs[10] = {
+    static constexpr UiNavAction kActs[12] = {
         UiNavAction::Up, UiNavAction::Down, UiNavAction::Left, UiNavAction::Right,
         UiNavAction::Accept, UiNavAction::Back, UiNavAction::Alt, UiNavAction::Extra,
-        UiNavAction::TabLeft, UiNavAction::TabRight
+        UiNavAction::TabLeft, UiNavAction::TabRight, UiNavAction::PageUp, UiNavAction::PageDown
     };
-    static constexpr bool kRepeats[10] = {
+    static constexpr bool kRepeats[12] = {
         true, true, true, true,
         false, false, false, false,
-        false, false
+        false, false, true, true
     };
 
-    for (size_t i = 0; i < 10; ++i) {
+    for (size_t i = 0; i < 12; ++i) {
         if (cur[i]) {
             if (!prev_pad_down_[i]) {
                 prev_pad_down_[i] = true;
@@ -1910,7 +1930,7 @@ void HoodwinkOverlay::handle_key_locked(uint32_t vk_code, uint64_t now_ms)
             transition_phone_screen_locked(PhoneScreen::Feed, 1);
             push_feedback_cue_locked(UiFeedbackCueKind::Tab, 0.35f);
         } else if (vk_code == '5') {
-            phone_back_screen_ = phone_screen_;
+            options_back_screen_ = phone_screen_;
             transition_phone_screen_locked(PhoneScreen::OptionsChain, 1);
             push_feedback_cue_locked(UiFeedbackCueKind::Tab, 0.35f);
         }
@@ -1934,6 +1954,7 @@ void HoodwinkOverlay::queue_nav_locked(UiNavAction action, bool from_gamepad, ui
     if (now_ms > 0 && last_nav_ms_[slot] > 0 && (now_ms - last_nav_ms_[slot]) < min_gap)
         return;
     last_nav_ms_[slot] = now_ms;
+    last_ui_activity_ms_ = (now_ms > 0) ? now_ms : monotonic_ms();
 
     if (from_gamepad) {
         gamepad_mode_ = true;
@@ -2017,10 +2038,16 @@ void HoodwinkOverlay::queue_nav_locked(UiNavAction action, bool from_gamepad, ui
                     ? PhoneScreen::OptionsChain
                     : PhoneScreen::TickerDetail,
                 -1);
-        } else if (mode_ == OverlayMode::Phone &&
-                   (phone_screen_ == PhoneScreen::TickerDetail ||
-                    phone_screen_ == PhoneScreen::OptionsChain)) {
-            transition_phone_screen_locked(phone_back_screen_, -1);
+        } else if (mode_ == OverlayMode::Phone && phone_screen_ == PhoneScreen::OptionsChain) {
+            const PhoneScreen dst = (options_back_screen_ == PhoneScreen::OptionsChain)
+                                        ? PhoneScreen::TickerDetail
+                                        : options_back_screen_;
+            transition_phone_screen_locked(dst, -1);
+        } else if (mode_ == OverlayMode::Phone && phone_screen_ == PhoneScreen::TickerDetail) {
+            const PhoneScreen dst = (phone_back_screen_ == PhoneScreen::TickerDetail)
+                                        ? PhoneScreen::Markets
+                                        : phone_back_screen_;
+            transition_phone_screen_locked(dst, -1);
         } else {
             mode_ = OverlayMode::Hidden;
             opened_from_native_phone_ = false;
@@ -2048,23 +2075,38 @@ void HoodwinkOverlay::queue_nav_locked(UiNavAction action, bool from_gamepad, ui
 
 void HoodwinkOverlay::on_key(uint32_t vk_code, bool down, uint32_t modifiers)
 {
-    if (!down)
-        return;
     (void)modifiers;
-    std::lock_guard<std::mutex> lock(state_mutex_);
-    const uint64_t now_ms = monotonic_ms();
-    last_ui_activity_ms_ = now_ms;
-    last_kb_nav_ms_ = now_ms;
-
-    // Sync prev_polled_keys_ so poll_keyboard_hotkeys_locked() will not double-fire the same press!
     static constexpr uint32_t kSyncKeys[23] = {
         0x75u, 0x76u, 0x77u, 0x1Bu, 0x08u, 0x09u, 0x0Du,
         0x26u, 0x28u, 0x25u, 0x27u, 0x21u, 0x22u,
         '1', '2', '3', '4', '5',
         'Q', 'E', 0x20u, 'X', 'Y'
     };
+    if (!down) {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        for (size_t i = 0; i < 23; ++i) {
+            if (kSyncKeys[i] == vk_code) {
+                prev_polled_keys_[i] = false;
+                polled_key_fired_[i] = false;
+                key_next_repeat_ms_[i] = 0u;
+                break;
+            }
+        }
+        return;
+    }
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    const uint64_t now_ms = monotonic_ms();
+    last_ui_activity_ms_ = now_ms;
+    last_kb_nav_ms_ = now_ms;
+
+    // Sync prev_polled_keys_ so poll_keyboard_hotkeys_locked() will not double-fire the same press,
+    // and skip if polling already consumed this exact key-down before VISE's on_key callback arrived.
     for (size_t i = 0; i < 23; ++i) {
         if (kSyncKeys[i] == vk_code) {
+            if (polled_key_fired_[i]) {
+                polled_key_fired_[i] = false;
+                return;
+            }
             prev_polled_keys_[i] = true;
             key_next_repeat_ms_[i] = now_ms + 320u;
             break;
@@ -2645,7 +2687,7 @@ void HoodwinkOverlay::apply_nav_phone_locked(UiNavAction act, const UiSnapshot& 
             break;
         }
         if (act == UiNavAction::Alt) {
-            phone_back_screen_ = PhoneScreen::Portfolio;
+            options_back_screen_ = PhoneScreen::Portfolio;
             transition_phone_screen_locked(PhoneScreen::OptionsChain, 1);
             push_feedback_cue_locked(UiFeedbackCueKind::Click, 0.4f);
             break;
@@ -2975,7 +3017,7 @@ void HoodwinkOverlay::apply_nav_phone_locked(UiNavAction act, const UiSnapshot& 
         } else if (act == UiNavAction::Accept) {
             push_feedback_cue_locked(UiFeedbackCueKind::Click, 0.4f);
             if (focus_idx_ == 0) {
-                phone_back_screen_ = PhoneScreen::TickerDetail;
+                options_back_screen_ = PhoneScreen::TickerDetail;
                 transition_phone_screen_locked(PhoneScreen::OptionsChain, 1);
             } else if (focus_idx_ == 1) {
                 shares_sell_mode_ = false;
@@ -5092,9 +5134,11 @@ void HoodwinkOverlay::draw_phone_status_bar(LayoutCtx& ui, const UiSnapshot& sna
             case PhoneScreen::Portfolio:      hint = (portfolio_subtab_ == 0)
                                                          ? "A Inspect · L/R History · X Chain"
                                                          : "A Chart · L/R Active · X Chain"; break;
-            case PhoneScreen::Markets:        hint = phone_markets_places_mode_
-                                                         ? "A GPS · L/R Filter · X Stock · B Back"
-                                                         : "A Open · L/R Filter · X Places"; break;
+            case PhoneScreen::Markets:        hint = (focus_idx_ == -1)
+                                                         ? "L/R Switch · Down List · B Back"
+                                                         : (phone_markets_places_mode_
+                                                                ? "A GPS · L/R Filter · X Stock · B Back"
+                                                                : "A Open · L/R Filter · X Places"); break;
             case PhoneScreen::TickerDetail:   hint = "A Select · L/R Chart · X Targets"; break;
             case PhoneScreen::SharesTicket:   hint = "A Next/Buy · Hold L/R · X %"; break;
             case PhoneScreen::OptionsChain:   hint = "A Review · Hold L/R · X Exp · LT Type"; break;
@@ -5763,7 +5807,7 @@ void HoodwinkOverlay::render_phone_portfolio(LayoutCtx& ui, const UiSnapshot& sn
     ui.text_in_box(206.0f, 54.0f, 94.0f, 28.0f, show_focus_ring() ? "X · Chain" : "+ Options",
                    11.5f, VISE_TEXT_WEIGHT_BOLD, ui::kMint, VISE_TEXT_ALIGN_CENTER);
     if (ui.clicked(206.0f, 50.0f, 94.0f, 36.0f)) {
-        phone_back_screen_ = PhoneScreen::Portfolio;
+        options_back_screen_ = PhoneScreen::Portfolio;
         transition_phone_screen_locked(PhoneScreen::OptionsChain, 1);
         push_feedback_cue_locked(UiFeedbackCueKind::Click, 0.4f);
         return;
@@ -7031,7 +7075,7 @@ void HoodwinkOverlay::render_phone_ticker(LayoutCtx& ui, const UiSnapshot& snap,
     if (opt_foc) ui.focus_ring(200.0f, action_y - 2.0f, 174.0f, 52.0f, 13.0f);
     ui.text_in_box(202.0f, action_y, 170.0f, 48.0f, "Trade options", 14.5f, VISE_TEXT_WEIGHT_BOLD, ui::kNight, VISE_TEXT_ALIGN_CENTER);
     if (ui.clicked(202.0f, action_y, 170.0f, 48.0f)) {
-        phone_back_screen_ = PhoneScreen::TickerDetail;
+        options_back_screen_ = PhoneScreen::TickerDetail;
         transition_phone_screen_locked(PhoneScreen::OptionsChain, 1);
         push_feedback_cue_locked(UiFeedbackCueKind::Click, 0.4f);
     }
@@ -7316,7 +7360,10 @@ void HoodwinkOverlay::render_phone_options(LayoutCtx& ui, const UiSnapshot& snap
         ui.rect(14.0f, 51.0f, 34.0f, 36.0f, ui::kRaised, 10.0f);
     ui.icon_back(21.0f, 57.0f, ui::kWhite);
     if (ui.clicked(12.0f, 48.0f, 40.0f, 42.0f)) {
-        transition_phone_screen_locked(PhoneScreen::TickerDetail, -1);
+        const PhoneScreen dst = (options_back_screen_ == PhoneScreen::OptionsChain)
+                                    ? PhoneScreen::TickerDetail
+                                    : options_back_screen_;
+        transition_phone_screen_locked(dst, -1);
         return;
     }
 

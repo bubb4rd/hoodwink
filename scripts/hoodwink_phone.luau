@@ -195,12 +195,27 @@ local function probe_disabled_control_natives()
     has_disabled_ctrl_native = ok
 end
 
+local function raw_pad_down_fn(): ((string) -> boolean)?
+    if vise == nil or type(vise.input) ~= "table" then
+        return nil
+    end
+    local inp: any = vise.input
+    if type(inp.pad_is_down) == "function" then
+        return inp.pad_is_down
+    end
+    if type(inp.pad_down) == "function" then
+        return inp.pad_down
+    end
+    return nil
+end
+
 local function has_raw_pad_api(): boolean
-    return vise ~= nil and type(vise.input) == "table" and type(vise.input.pad_down) == "function"
+    return raw_pad_down_fn() ~= nil
 end
 
 local function raw_pad_action_down(action: string): boolean
-    if not has_raw_pad_api() then
+    local pad_fn = raw_pad_down_fn()
+    if pad_fn == nil then
         return false
     end
     local pad_btn_map: { [string]: string } = {
@@ -210,6 +225,8 @@ local function raw_pad_action_down(action: string): boolean
         extra = "Y",
         tab_left = "LB",
         tab_right = "RB",
+        page_up = "LT",
+        page_down = "RT",
         up = "DPAD_UP",
         down = "DPAD_DOWN",
         left = "DPAD_LEFT",
@@ -217,7 +234,7 @@ local function raw_pad_action_down(action: string): boolean
     }
     local btn = pad_btn_map[action]
     if btn ~= nil then
-        local ok_b, bd = pcall(vise.input.pad_down, btn)
+        local ok_b, bd = pcall(pad_fn, btn)
         if ok_b and bd == true then
             return true
         end
@@ -435,6 +452,7 @@ local function on_phone_app_opened(opened_id: number)
     opened_from_phone = true
     settle_timer = 0.25 -- swallow the A/Cross press that launched the phone tile
     cpp_silent_sec = 0.0
+    luau_hb_accum = LUAU_HEARTBEAT_INTERVAL -- immediately sync raw_pad ownership on open
     last_rect_push = PHONE_RECT_POLL_INTERVAL -- push fresh rect on next tick as phone finishes sliding
     sync_phone_overlay(true)
     emit(EVT_UI_CONTROL, {

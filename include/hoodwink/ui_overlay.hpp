@@ -433,6 +433,7 @@ private:
     OverlayMode mode_ = OverlayMode::Hidden;
     PhoneScreen phone_screen_ = PhoneScreen::Home;
     PhoneScreen phone_back_screen_ = PhoneScreen::Home;
+    PhoneScreen options_back_screen_ = PhoneScreen::TickerDetail;
     F7CenterTab f7_tab_ = F7CenterTab::ChartIntel;
 
     std::string selected_symbol_ = "RON";
@@ -584,6 +585,7 @@ private:
     std::vector<UiNavAction> pending_nav_actions_;
     std::array<uint64_t, 16> last_nav_ms_{};
     std::array<bool, 24> prev_polled_keys_{};
+    std::array<bool, 24> polled_key_fired_{};
     std::array<bool, 12> prev_pad_down_{};
     std::array<uint64_t, 12> pad_next_repeat_ms_{};
     bool prev_pad_combo_ = false;
