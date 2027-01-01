@@ -303,6 +303,22 @@ int main()
     check(overlay.phone_screen() == PhoneScreen::SharesTicket && overlay.focus_index() == 2,
           "SharesTicket Accept on qty chips advances cleanly to Confirm without accidental purchase");
 
+    const double before_limit = bank.get_balance();
+    overlay.set_share_quantity(3);
+    overlay.on_nav_action(UiNavAction::PageDown, false);
+    overlay.render(draw, engine, &idle_input);
+    overlay.on_nav_action(UiNavAction::Accept, false);
+    overlay.render(draw, engine, &idle_input);
+    const auto limit_result = engine.drain_commands();
+    const auto& orders = engine.portfolio().pending_orders();
+    check(limit_result.size() == 1 && limit_result.front().ok && orders.size() == 1 &&
+              orders.front().kind == PendingOrderKind::ShareLimitBuy && orders.front().quantity == 3 &&
+              orders.front().symbol == "RON" && bank.get_balance() == before_limit &&
+              overlay.phone_screen() == PhoneScreen::Portfolio,
+          "Confirm on the phone limit ticket queues a resting order without a market purchase");
+    if (!orders.empty())
+        engine.execute_command(CmdCancelPendingOrder{orders.front().id});
+
     // Home focus never wanders past visible items!
     overlay.set_phone_screen(PhoneScreen::Home);
     overlay.render(draw, engine, &idle_input);

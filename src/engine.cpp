@@ -1300,7 +1300,7 @@ bool HoodwinkEngine::tick(double elapsed_real_seconds, const WorldObservation* w
                             OptionKind::Call, 0.0, 0.0, exec.result.filled_quantity,
                             std::abs(exec.result.cash_delta), OptionSide::Long, 0);
                     } else if (exec.order.kind == PendingOrderKind::OptionTakeProfit ||
-                        exec.order.kind == PendingOrderKind::OptionStopLoss) {
+                               exec.order.kind == PendingOrderKind::OptionStopLoss) {
                         insider_.mark_position_closed(exec.order.option_position_id);
                     } else if (exec.order.kind == PendingOrderKind::ShareTakeProfit ||
                                exec.order.kind == PendingOrderKind::ShareStopLoss) {

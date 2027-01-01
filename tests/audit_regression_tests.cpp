@@ -346,6 +346,21 @@ void test_limit_buy_execution_price()
     expect(fills.size() == 1 && fills.front().result.ok && fills.front().result.fill_price == 49.49 &&
                portfolio.pending_orders().empty() && portfolio.cash_available() == 49505.10,
            "limit fills once at the better executable price when the market falls");
+
+    HoodwinkEngine eng;
+    eng.initialize(std::filesystem::path(HOODWINK_SOURCE_DIR) / "config", {}, &bank);
+    eng.execute_command(CmdPlacePendingOrder{PendingOrderKind::ShareLimitBuy, "RON", 0, 1, 1000.0, 0});
+    eng.tick(2.5);
+    const auto& trades = eng.insider().recent_trades();
+    expect(trades.size() == 1 && trades.front().symbol == "RON" && !trades.front().is_option,
+           "a filled limit buy counts as a share purchase for insider tracking");
+    bank.set_balance(0.0);
+    eng.execute_command(CmdPlacePendingOrder{PendingOrderKind::ShareLimitBuy, "RON", 0, 100, 1000.0, 0});
+    eng.tick(2.5);
+    const auto snap = eng.snapshot();
+    expect(snap->pending_orders.empty() && !snap->recent_alerts.empty() &&
+               snap->recent_alerts.front().message.find("canceled") != std::string::npos && trades.size() == 1,
+           "unfunded limit produces a cancellation alert instead of a phantom trade");
 }
 
 void test_counsel_payment()

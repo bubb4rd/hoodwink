@@ -651,7 +651,8 @@ void VISE_CALL on_tick(void* user, double dt_seconds)
         rt->world->tick_fib_call(dt, rt->overlay.is_open());
         if (const int32_t sms_rep = rt->world->poll_fib_sms_reply(); sms_rep >= 0) {
             std::string ack_msg;
-            if (rt->engine.handle_fib_sms_reply(sms_rep, &ack_msg) && !ack_msg.empty()) {
+            (void)rt->engine.handle_fib_sms_reply(sms_rep, &ack_msg);
+            if (!ack_msg.empty()) {
                 rt->world->send_broker_sms_reply_ack(ack_msg);
             }
         }
@@ -708,54 +709,54 @@ void VISE_CALL on_tick(void* user, double dt_seconds)
         (void)rt->notifications->flush_copied(
             snap->recent_alerts, snap->feed, cfg_now, rt->real_clock, rt->overlay.is_open());
         if (rt->notifications->flush_sms_digest(
-                    *snap, cfg_now, rt->real_clock, rt->overlay.is_open(), /*suppress_native_popup=*/true)) {
-                hoodwink::DeskSmsMessage dm;
-                const hoodwink::UiTickerView* top1 = nullptr;
-                const hoodwink::UiTickerView* top2 = nullptr;
-                for (const auto& tk : snap->tickers) {
-                    if (!top1 || std::abs(tk.change_pct) > std::abs(top1->change_pct)) {
-                        top2 = top1;
-                        top1 = &tk;
-                    } else if (!top2 || std::abs(tk.change_pct) > std::abs(top2->change_pct)) {
-                        top2 = &tk;
+                *snap, cfg_now, rt->real_clock, rt->overlay.is_open(), /*suppress_native_popup=*/true)) {
+            hoodwink::DeskSmsMessage dm;
+            const hoodwink::UiTickerView* top1 = nullptr;
+            const hoodwink::UiTickerView* top2 = nullptr;
+            for (const auto& tk : snap->tickers) {
+                if (!top1 || std::abs(tk.change_pct) > std::abs(top1->change_pct)) {
+                    top2 = top1;
+                    top1 = &tk;
+                } else if (!top2 || std::abs(tk.change_pct) > std::abs(top2->change_pct)) {
+                    top2 = &tk;
+                }
+            }
+            const size_t open_n = snap->option_positions.size() + snap->share_positions.size();
+            dm.equity_usd = snap->total_equity;
+            dm.pnl_usd = snap->unrealized_pnl;
+            dm.open_count = static_cast<int32_t>(open_n);
+            dm.cash_usd = snap->cash_available;
+            dm.fib_heat_pct = std::clamp(static_cast<int32_t>(std::lround(snap->fib_heat)), 0, 100);
+            if (top1) {
+                dm.top1_symbol = top1->symbol;
+                dm.top1_pct = top1->change_pct;
+            }
+            if (top2) {
+                dm.top2_symbol = top2->symbol;
+                dm.top2_pct = top2->change_pct;
+            }
+            if (open_n > 0u) {
+                dm.kind = hoodwink::DeskSmsKind::PortfolioDigest;
+                bool has_lead = false;
+                for (const auto& op : snap->option_positions) {
+                    if (!has_lead || std::abs(op.unrealized_pnl) > std::abs(dm.lead_pnl_usd)) {
+                        has_lead = true;
+                        dm.lead_symbol = op.symbol;
+                        dm.lead_pnl_usd = op.unrealized_pnl;
                     }
                 }
-                const size_t open_n = snap->option_positions.size() + snap->share_positions.size();
-                dm.equity_usd = snap->total_equity;
-                dm.pnl_usd = snap->unrealized_pnl;
-                dm.open_count = static_cast<int32_t>(open_n);
-                dm.cash_usd = snap->cash_available;
-                dm.fib_heat_pct = std::clamp(static_cast<int32_t>(std::lround(snap->fib_heat)), 0, 100);
-                if (top1) {
-                    dm.top1_symbol = top1->symbol;
-                    dm.top1_pct = top1->change_pct;
-                }
-                if (top2) {
-                    dm.top2_symbol = top2->symbol;
-                    dm.top2_pct = top2->change_pct;
-                }
-                if (open_n > 0u) {
-                    dm.kind = hoodwink::DeskSmsKind::PortfolioDigest;
-                    bool has_lead = false;
-                    for (const auto& op : snap->option_positions) {
-                        if (!has_lead || std::abs(op.unrealized_pnl) > std::abs(dm.lead_pnl_usd)) {
-                            has_lead = true;
-                            dm.lead_symbol = op.symbol;
-                            dm.lead_pnl_usd = op.unrealized_pnl;
-                        }
+                for (const auto& sp : snap->share_positions) {
+                    if (!has_lead || std::abs(sp.unrealized_pnl) > std::abs(dm.lead_pnl_usd)) {
+                        has_lead = true;
+                        dm.lead_symbol = sp.symbol;
+                        dm.lead_pnl_usd = sp.unrealized_pnl;
                     }
-                    for (const auto& sp : snap->share_positions) {
-                        if (!has_lead || std::abs(sp.unrealized_pnl) > std::abs(dm.lead_pnl_usd)) {
-                            has_lead = true;
-                            dm.lead_symbol = sp.symbol;
-                            dm.lead_pnl_usd = sp.unrealized_pnl;
-                        }
-                    }
-                } else {
-                    dm.kind = hoodwink::DeskSmsKind::MarketCheck;
                 }
-                dm.duration_sec = 5.5f;
-                rt->overlay.push_desk_sms(std::move(dm));
+            } else {
+                dm.kind = hoodwink::DeskSmsKind::MarketCheck;
+            }
+            dm.duration_sec = 5.5f;
+            rt->overlay.push_desk_sms(std::move(dm));
         }
     }
 
