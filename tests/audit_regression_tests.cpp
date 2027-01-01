@@ -388,6 +388,11 @@ void test_limit_buy_execution_price()
     expect(fills.size() == 1 && fills.front().result.ok && fills.front().result.fill_price == 49.49 &&
                portfolio.pending_orders().empty() && portfolio.cash_available() == 49505.10,
            "limit fills once at the better executable price when the market falls");
+    bank.set_balance(100000000.0);
+    portfolio.place_pending_order(market, PendingOrderKind::ShareLimitBuy, ron, 0, 1000000, 49.0);
+    expect(portfolio.process_pending_orders(market).empty() && portfolio.pending_orders().size() == 1 &&
+               bank.get_balance() == 100000000.0, "large-order slippage alone can prevent an above-limit fill");
+    bank.set_balance(50000.0);
 
     HoodwinkEngine eng;
     eng.initialize(std::filesystem::path(HOODWINK_SOURCE_DIR) / "config", {}, &bank);
