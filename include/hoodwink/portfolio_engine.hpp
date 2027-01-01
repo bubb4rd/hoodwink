@@ -152,6 +152,9 @@ public:
     // Returns actual USD collected.
     double apply_fib_disgorgement_fine(double fine_usd, std::string* error_out = nullptr);
 
+    // Optional counsel requires the full quoted fee. Returns zero on rejection.
+    double pay_fib_counsel(std::string* error_out = nullptr);
+
     // Records a periodic point for the Robinhood-style portfolio equity line chart.
     void sample_equity(const MarketEngine& market, double extra_spread_pct = 0.0);
 

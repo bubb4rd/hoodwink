@@ -16,6 +16,18 @@ double round2(double v) noexcept
     return std::round(v * 100.0) / 100.0;
 }
 
+struct ShareBuyQuote {
+    double price;
+    double slippage;
+};
+
+ShareBuyQuote quote_share_buy(double spot, int32_t quantity, double liquidity,
+                             double slippage_factor, double extra_spread_pct) noexcept
+{
+    const double slip = compute_liquidity_slippage(spot * quantity, liquidity, slippage_factor);
+    return {round2(spot * (1.0 + slip + std::max(0.0, extra_spread_pct * 0.25))), slip};
+}
+
 } // namespace
 
 bool OfflineBankAdapter::debit(int64_t whole_dollars, std::string* error_out)
@@ -198,6 +210,21 @@ double PortfolioEngine::apply_fib_disgorgement_fine(double fine_usd, std::string
     return collectible;
 }
 
+double PortfolioEngine::pay_fib_counsel(std::string* error_out)
+{
+    const double cash = cash_available();
+    const double fee = std::round(std::clamp(cash * 0.05, 1500.0, 15000.0));
+    if (cash < fee) {
+        if (error_out)
+            *error_out = "Need at least $1,500 BuckMe cash to retain counsel";
+        return 0.0;
+    }
+    if (!debit_with_carry(fee, error_out))
+        return 0.0;
+    realized_pnl_total_ = round2(realized_pnl_total_ - fee);
+    return fee;
+}
+
 void PortfolioEngine::push_history(ClosedTradeRecord rec)
 {
     history_.push_front(std::move(rec));
@@ -235,10 +262,8 @@ TradeResult PortfolioEngine::buy_shares(MarketEngine& market,
         return res;
     }
 
-    const double raw_notional = st->price * static_cast<double>(quantity);
-    const double slip = compute_liquidity_slippage(
-        raw_notional, def->liquidity_usd, config_.options.large_order_slippage_factor);
-    const double fill_px = round2(st->price * (1.0 + slip + std::max(0.0, extra_spread_pct * 0.25)));
+    const auto [fill_px, slip] = quote_share_buy(st->price, quantity, def->liquidity_usd,
+                                                config_.options.large_order_slippage_factor, extra_spread_pct);
     const double total_cost = round2(fill_px * static_cast<double>(quantity));
 
     std::string bank_err;
@@ -930,7 +955,7 @@ TradeResult PortfolioEngine::place_pending_order(const MarketEngine& market,
         res.error = "Maximum resting orders (32) reached";
         return res;
     }
-    if (!std::isfinite(trigger_price) || trigger_price <= 0.0 || trigger_price > 1000000.0) {
+    if (!std::isfinite(trigger_price) || trigger_price > 1000000.0 || round2(trigger_price) <= 0.0) {
         res.error = "Invalid trigger price";
         return res;
     }
@@ -1025,10 +1050,13 @@ std::vector<PortfolioEngine::TriggeredOrderExecution> PortfolioEngine::process_p
             }
         } else if (ord.kind == PendingOrderKind::ShareLimitBuy) {
             const auto* st = market.state(ord.ticker);
-            if (!st) {
+            const auto* def = market.catalog().by_id(ord.ticker);
+            if (!st || !def) {
                 drop_order = true;
-            } else if (st->price <= ord.trigger_price + 1e-6) {
-                trigger = true;
+            } else {
+                const auto quote = quote_share_buy(st->price, ord.quantity, def->liquidity_usd,
+                                                  config_.options.large_order_slippage_factor, extra_spread_pct);
+                trigger = quote.price <= ord.trigger_price;
             }
         } else if (ord.kind == PendingOrderKind::ShareTakeProfit ||
                    ord.kind == PendingOrderKind::ShareStopLoss) {

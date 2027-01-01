@@ -324,6 +324,52 @@ void test_gangs_etfs_straddle_dividends_and_macro_arcs()
     expect(a_gang.heat_added > a_etf.heat_added * 2.0, "Gang Coin insider heat is significantly higher than camouflaged ETF heat");
 }
 
+void test_limit_buy_execution_price()
+{
+    using namespace hoodwink;
+    const auto bundle = load_config_bundle(std::filesystem::path(HOODWINK_SOURCE_DIR) / "config");
+    MarketEngine market;
+    market.initialize(bundle.config, bundle.market);
+    const auto ron = bundle.market.find_id("RON");
+    OfflineBankAdapter bank(50000.0);
+    PortfolioEngine portfolio;
+    portfolio.initialize(bundle.config, &bank);
+    market.mutable_state(ron)->price = 50.0;
+    expect(portfolio.place_pending_order(market, PendingOrderKind::ShareLimitBuy, ron, 0, 10, 50.0).ok,
+           "placed a limit buy at spot");
+    expect(portfolio.process_pending_orders(market, 0.04).empty() &&
+               portfolio.pending_orders().size() == 1 && portfolio.share_positions().empty() &&
+               bank.get_balance() == 50000.0,
+           "spread above the limit leaves order and cash untouched");
+    market.mutable_state(ron)->price = 49.0;
+    const auto fills = portfolio.process_pending_orders(market, 0.04);
+    expect(fills.size() == 1 && fills.front().result.ok && fills.front().result.fill_price == 49.49 &&
+               portfolio.pending_orders().empty() && portfolio.cash_available() == 49505.10,
+           "limit fills once at the better executable price when the market falls");
+}
+
+void test_counsel_payment()
+{
+    using namespace hoodwink;
+    OfflineBankAdapter bank(75.0);
+    HoodwinkEngine eng;
+    expect(eng.initialize(std::filesystem::path(HOODWINK_SOURCE_DIR) / "config", {}, &bank),
+           "engine initialized for counsel payment");
+    eng.execute_command(CmdSetDebugFibHeat{50.0, true});
+    expect(!eng.execute_command(CmdRetainFibCounsel{}).ok && bank.get_balance() == 75.0 &&
+               eng.portfolio().realized_pnl_total() == 0.0, "rejected counsel never takes a partial payment");
+    bank.set_balance(1499.0);
+    expect(!eng.handle_fib_sms_reply(1) && bank.get_balance() == 1499.0 && eng.snapshot()->fib_heat == 50.0,
+           "SMS counsel requires the full minimum fee");
+    bank.set_balance(1500.0);
+    expect(eng.handle_fib_sms_reply(1) && bank.get_balance() == 0.0 && eng.snapshot()->fib_heat == 20.0,
+           "exact minimum pays counsel and cools heat once");
+    eng.execute_command(CmdSetDebugFibHeat{0.0, true});
+    bank.set_balance(50000.0);
+    expect(!eng.handle_fib_sms_reply(1) && bank.get_balance() == 50000.0,
+           "stale counsel reply cannot charge a clean ledger");
+}
+
 void test_one_shot_capped_bank_settlement()
 {
     // Simulates GTA VI's BuckMe bank story cap ($1,000,000): verifies payouts credit
@@ -426,6 +472,8 @@ int main()
     test_resting_orders_roll_calendar_and_analytics();
     test_gangs_etfs_straddle_dividends_and_macro_arcs();
     test_one_shot_capped_bank_settlement();
+    test_limit_buy_execution_price();
+    test_counsel_payment();
     if (g_failures > 0) {
         std::fprintf(stderr, "audit_regression_tests: %d failure(s)\n", g_failures);
         return EXIT_FAILURE;
