@@ -384,6 +384,8 @@ class WorldEventDetector;
 
 // JSON serializers for external UIs / VISE event bus ("hoodwink:snapshot" / "hoodwink:cmd").
 [[nodiscard]] JsonValue snapshot_to_json(const UiSnapshot& snap);
+// Fits a single event, returning an empty string only if even the summary cannot fit.
+[[nodiscard]] std::string snapshot_event_payload(const UiSnapshot& snap, size_t byte_limit);
 [[nodiscard]] JsonValue option_chain_to_json(const UiOptionChainView& chain);
 [[nodiscard]] std::optional<UiCommand> parse_ui_command_json(std::string_view json_text,
                                                              std::string* error_out = nullptr);

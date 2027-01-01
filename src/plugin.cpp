@@ -7,7 +7,7 @@
 #include <vise.hpp>
 
 #ifndef HOODWINK_VERSION
-#define HOODWINK_VERSION "0.1.0"
+#define HOODWINK_VERSION "0.1.1"
 #endif
 
 #ifdef _WIN32
@@ -265,38 +265,9 @@ void emit_compact_snapshot(PluginRuntime& rt)
     auto snap = rt.engine.snapshot();
     if (!snap)
         return;
-    std::string payload = hoodwink::snapshot_to_json(*snap).dump(false, 0);
-    if (payload.size() >= VISE_EVENT_MAX_PAYLOAD_BYTES) {
-        hoodwink::UiSnapshot slim = *snap;
-        for (auto& t : slim.tickers)
-            t.sparkline.clear();
-        if (slim.feed.size() > 8)
-            slim.feed.resize(8);
-        payload = hoodwink::snapshot_to_json(slim).dump(false, 0);
-        if (payload.size() >= VISE_EVENT_MAX_PAYLOAD_BYTES) {
-            for (auto& t : slim.tickers) {
-                t.catalyst_hint.clear();
-                t.rivals.clear();
-                t.downstream.clear();
-            }
-            if (slim.feed.size() > 6)
-                slim.feed.resize(6);
-            payload = hoodwink::snapshot_to_json(slim).dump(false, 0);
-            if (payload.size() >= VISE_EVENT_MAX_PAYLOAD_BYTES) {
-                for (auto& t : slim.tickers) {
-                    t.name.clear();
-                    t.accent_hex.clear();
-                }
-                if (slim.feed.size() > 2)
-                    slim.feed.resize(2);
-                slim.upcoming_catalysts.clear();
-                payload = hoodwink::snapshot_to_json(slim).dump(false, 0);
-            }
-        }
-    }
-    if (payload.size() < VISE_EVENT_MAX_PAYLOAD_BYTES) {
+    const auto payload = hoodwink::snapshot_event_payload(*snap, VISE_EVENT_MAX_PAYLOAD_BYTES);
+    if (!payload.empty())
         rt.host.emit_event("hoodwink:snapshot", payload, VISE_EVENT_EMIT_EXCLUDE_SELF);
-    }
 }
 
 void VISE_CALL on_event_cmd(void* user, vise_str_view_t /*name*/, vise_str_view_t payload)
@@ -680,7 +651,8 @@ void VISE_CALL on_tick(void* user, double dt_seconds)
         rt->world->tick_fib_call(dt, rt->overlay.is_open());
         if (const int32_t sms_rep = rt->world->poll_fib_sms_reply(); sms_rep >= 0) {
             std::string ack_msg;
-            if (rt->engine.handle_fib_sms_reply(sms_rep, &ack_msg) && !ack_msg.empty()) {
+            (void)rt->engine.handle_fib_sms_reply(sms_rep, &ack_msg);
+            if (!ack_msg.empty()) {
                 rt->world->send_broker_sms_reply_ack(ack_msg);
             }
         }
@@ -732,62 +704,59 @@ void VISE_CALL on_tick(void* user, double dt_seconds)
 
     // 8) Flush optional native phone HUD banners, scheduled SMS digest, & social feed mirroring.
     const auto snap = rt->engine.snapshot();
-    if (rt->notifications) {
-        const auto alerts = rt->engine.recent_alerts_copy();
-        const auto feed = rt->engine.feed_copy();
+    if (rt->notifications && snap) {
+        // Reuse the immutable feed while continuing to service delayed banners every tick.
         (void)rt->notifications->flush_copied(
-            alerts, feed, cfg_now, rt->real_clock, rt->overlay.is_open());
-        if (snap) {
-            if (rt->notifications->flush_sms_digest(
-                    *snap, cfg_now, rt->real_clock, rt->overlay.is_open(), /*suppress_native_popup=*/true)) {
-                hoodwink::DeskSmsMessage dm;
-                const hoodwink::UiTickerView* top1 = nullptr;
-                const hoodwink::UiTickerView* top2 = nullptr;
-                for (const auto& tk : snap->tickers) {
-                    if (!top1 || std::abs(tk.change_pct) > std::abs(top1->change_pct)) {
-                        top2 = top1;
-                        top1 = &tk;
-                    } else if (!top2 || std::abs(tk.change_pct) > std::abs(top2->change_pct)) {
-                        top2 = &tk;
-                    }
+            snap->recent_alerts, snap->feed, cfg_now, rt->real_clock, rt->overlay.is_open());
+        if (rt->notifications->flush_sms_digest(
+                *snap, cfg_now, rt->real_clock, rt->overlay.is_open(), /*suppress_native_popup=*/true)) {
+            hoodwink::DeskSmsMessage dm;
+            const hoodwink::UiTickerView* top1 = nullptr;
+            const hoodwink::UiTickerView* top2 = nullptr;
+            for (const auto& tk : snap->tickers) {
+                if (!top1 || std::abs(tk.change_pct) > std::abs(top1->change_pct)) {
+                    top2 = top1;
+                    top1 = &tk;
+                } else if (!top2 || std::abs(tk.change_pct) > std::abs(top2->change_pct)) {
+                    top2 = &tk;
                 }
-                const size_t open_n = snap->option_positions.size() + snap->share_positions.size();
-                dm.equity_usd = snap->total_equity;
-                dm.pnl_usd = snap->unrealized_pnl;
-                dm.open_count = static_cast<int32_t>(open_n);
-                dm.cash_usd = snap->cash_available;
-                dm.fib_heat_pct = std::clamp(static_cast<int32_t>(std::lround(snap->fib_heat)), 0, 100);
-                if (top1) {
-                    dm.top1_symbol = top1->symbol;
-                    dm.top1_pct = top1->change_pct;
-                }
-                if (top2) {
-                    dm.top2_symbol = top2->symbol;
-                    dm.top2_pct = top2->change_pct;
-                }
-                if (open_n > 0u) {
-                    dm.kind = hoodwink::DeskSmsKind::PortfolioDigest;
-                    bool has_lead = false;
-                    for (const auto& op : snap->option_positions) {
-                        if (!has_lead || std::abs(op.unrealized_pnl) > std::abs(dm.lead_pnl_usd)) {
-                            has_lead = true;
-                            dm.lead_symbol = op.symbol;
-                            dm.lead_pnl_usd = op.unrealized_pnl;
-                        }
-                    }
-                    for (const auto& sp : snap->share_positions) {
-                        if (!has_lead || std::abs(sp.unrealized_pnl) > std::abs(dm.lead_pnl_usd)) {
-                            has_lead = true;
-                            dm.lead_symbol = sp.symbol;
-                            dm.lead_pnl_usd = sp.unrealized_pnl;
-                        }
-                    }
-                } else {
-                    dm.kind = hoodwink::DeskSmsKind::MarketCheck;
-                }
-                dm.duration_sec = 5.5f;
-                rt->overlay.push_desk_sms(std::move(dm));
             }
+            const size_t open_n = snap->option_positions.size() + snap->share_positions.size();
+            dm.equity_usd = snap->total_equity;
+            dm.pnl_usd = snap->unrealized_pnl;
+            dm.open_count = static_cast<int32_t>(open_n);
+            dm.cash_usd = snap->cash_available;
+            dm.fib_heat_pct = std::clamp(static_cast<int32_t>(std::lround(snap->fib_heat)), 0, 100);
+            if (top1) {
+                dm.top1_symbol = top1->symbol;
+                dm.top1_pct = top1->change_pct;
+            }
+            if (top2) {
+                dm.top2_symbol = top2->symbol;
+                dm.top2_pct = top2->change_pct;
+            }
+            if (open_n > 0u) {
+                dm.kind = hoodwink::DeskSmsKind::PortfolioDigest;
+                bool has_lead = false;
+                for (const auto& op : snap->option_positions) {
+                    if (!has_lead || std::abs(op.unrealized_pnl) > std::abs(dm.lead_pnl_usd)) {
+                        has_lead = true;
+                        dm.lead_symbol = op.symbol;
+                        dm.lead_pnl_usd = op.unrealized_pnl;
+                    }
+                }
+                for (const auto& sp : snap->share_positions) {
+                    if (!has_lead || std::abs(sp.unrealized_pnl) > std::abs(dm.lead_pnl_usd)) {
+                        has_lead = true;
+                        dm.lead_symbol = sp.symbol;
+                        dm.lead_pnl_usd = sp.unrealized_pnl;
+                    }
+                }
+            } else {
+                dm.kind = hoodwink::DeskSmsKind::MarketCheck;
+            }
+            dm.duration_sec = 5.5f;
+            rt->overlay.push_desk_sms(std::move(dm));
         }
     }
 
@@ -926,7 +895,8 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host_api, vise_plugin_info_v1* info)
     const size_t loaded_logos = rt->overlay.initialize(logos_dir);
     const hoodwink::EngineConfig init_cfg = rt->engine.config_copy();
     rt->overlay.set_live_hud_enabled(init_cfg.notifications.live_hud_widget_enabled);
-    rt->notifications->sync_baseline(rt->engine.recent_alerts_copy(), rt->engine.feed_copy());
+    if (const auto snap = rt->engine.snapshot())
+        rt->notifications->sync_baseline(snap->recent_alerts, snap->feed);
     rt->allow_debug_hotkeys.store(
         init_cfg.insider.allow_debug_hotkeys, std::memory_order_release);
     rt->overlay.set_debug_hotkeys_enabled(init_cfg.insider.allow_debug_hotkeys);

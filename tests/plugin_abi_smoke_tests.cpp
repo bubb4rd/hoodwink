@@ -15,6 +15,18 @@
 
 namespace {
 
+// The plugin locates its save relative to the loaded module. Never touch data
+// beside the caller's .asi, even if the test fails halfway through.
+struct SmokeInstall {
+    std::filesystem::path root;
+
+    ~SmokeInstall()
+    {
+        std::error_code ec;
+        std::filesystem::remove_all(root, ec);
+    }
+};
+
 struct MockHostState {
     vise_tick_fn tick_fn = nullptr;
     void* tick_user = nullptr;
@@ -275,18 +287,22 @@ int main(int argc, char** argv)
         return EXIT_FAILURE;
     }
 
-    // Ensure isolated fresh state for deterministic smoke testing across repeated runs.
-    const std::filesystem::path asi_path(argv[1]);
-    const std::filesystem::path smoke_save =
-        asi_path.parent_path().parent_path() / "data" / "hoodwink_save.json";
-    {
-        std::error_code ec;
-        std::filesystem::remove(smoke_save, ec);
+    const auto root = std::filesystem::temp_directory_path() /
+        ("hoodwink-smoke-" + std::to_string(GetCurrentProcessId()) + "-" + std::to_string(GetTickCount64()));
+    if (!std::filesystem::create_directory(root)) {
+        std::fprintf(stderr, "[FAIL] Could not create isolated smoke install\n");
+        return EXIT_FAILURE;
     }
-
-    HMODULE mod = LoadLibraryA(argv[1]);
+    const SmokeInstall install{root};
+    const auto config = root / "plugins" / "hoodwink" / "config";
+    std::filesystem::create_directories(config);
+    for (const auto* file : {"hoodwink.json", "market_catalog.json", "world_catalysts.json", "event_thumbnails.json"})
+        std::filesystem::copy_file(std::filesystem::path(HOODWINK_SOURCE_DIR) / "config" / file, config / file);
+    const auto plugin = root / "plugins" / "hoodwink.asi";
+    std::filesystem::copy_file(argv[1], plugin);
+    HMODULE mod = LoadLibraryW(plugin.c_str());
     if (!mod) {
-        std::fprintf(stderr, "[FAIL] LoadLibraryA failed for %s (err=%lu)\n", argv[1], GetLastError());
+        std::fprintf(stderr, "[FAIL] LoadLibraryW failed for %s (err=%lu)\n", argv[1], GetLastError());
         return EXIT_FAILURE;
     }
 
@@ -392,6 +408,19 @@ int main(int argc, char** argv)
         return EXIT_FAILURE;
     }
 
+    // With the shipped catalog, even a short trade history can exhaust the event budget.
+    for (int i = 0; i < 12; ++i) {
+        send_cmd(R"({"op":"buy_shares","symbol":"LTD","quantity":1})");
+        send_cmd(R"({"op":"sell_shares","symbol":"LTD","quantity":1})");
+    }
+    if (mock.emitted_results != 29 || mock.emitted_snapshots != mock.emitted_results) {
+        std::fprintf(stderr, "[FAIL] lost snapshots with trade history (%d snapshots for %d results)\n",
+                     mock.emitted_snapshots, mock.emitted_results);
+        shut_fn(&host);
+        FreeLibrary(mod);
+        return EXIT_FAILURE;
+    }
+
     // Exercise live DX12 HUD + keyboard callbacks (Hidden=quiet -> F6 Phone -> F7 Terminal)!
     vise_draw_api_v1 draw{};
     draw.size = sizeof(draw);
@@ -442,10 +471,6 @@ int main(int argc, char** argv)
     }
 
     FreeLibrary(mod);
-    {
-        std::error_code ec;
-        std::filesystem::remove(smoke_save, ec);
-    }
     std::printf("plugin_abi_smoke_tests: ALL PASSED (notify=%d, sound=%d, social=%d, rects=%d, texts=%d, logos=%d, bank=$%lld)\n",
                 mock.phone_notify_calls, mock.phone_sound_calls, mock.social_post_calls,
                 mock.draw_rect_calls, mock.draw_text_calls, mock.canvas_draws,

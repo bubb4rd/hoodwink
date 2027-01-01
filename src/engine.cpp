@@ -290,6 +290,21 @@ void HoodwinkEngine::handle_game_save_reload()
 
 bool HoodwinkEngine::handle_fib_sms_reply(int32_t reply_index, std::string* response_msg)
 {
+    if (reply_index == 1) {
+        const auto result = execute_command(CmdRetainFibCounsel{});
+        if (response_msg) {
+            if (result.ok) {
+                char buf[160];
+                std::snprintf(buf, sizeof(buf),
+                              "Counsel paid ($%.0f). FIB scrutiny dropped sharply.", -result.cash_delta);
+                *response_msg = buf;
+            } else {
+                *response_msg = result.error;
+            }
+        }
+        return result.ok;
+    }
+
     std::lock_guard<std::mutex> lock(engine_mutex_);
     if (!initialized_)
         return false;
@@ -307,28 +322,6 @@ bool HoodwinkEngine::handle_fib_sms_reply(int32_t reply_index, std::string* resp
         dirty_save_ = true;
         publish_snapshot_locked();
         return true;
-    }
-    if (reply_index == 1) {
-        const double avail = std::max(0.0, portfolio_.cash_available());
-        const double fee = round2(std::clamp(avail * 0.05, 1500.0, 15000.0));
-        const double paid = portfolio_.apply_fib_disgorgement_fine(fee, nullptr);
-        if (paid >= 100.0) {
-            insider_.reduce_heat_from_settlement(
-                30.0, real_clock_sec_,
-                "Compliance counsel retained — FIB Heat scrubbed by -30%.");
-            if (response_msg) {
-                char buf[160];
-                std::snprintf(buf, sizeof(buf),
-                              "Counsel paid ($%.0f). FIB scrutiny dropped sharply.", paid);
-                *response_msg = buf;
-            }
-            dirty_save_ = true;
-            publish_snapshot_locked();
-            return true;
-        }
-        if (response_msg)
-            *response_msg = "Not enough BuckMe cash to retain compliance counsel.";
-        return false;
     }
     if (reply_index == 2) {
         if (response_msg)
@@ -994,60 +987,43 @@ TradeResult HoodwinkEngine::execute_command(const UiCommand& cmd)
                         ? c.strike
                         : std::max(1.0, std::round(st->price));
                     const double leg_spread = extra_spread + market_.session_spread_adjustment(tid);
-                    const TradeResult call_r = portfolio_.buy_option(
-                        market_, tid, OptionKind::Call, strike, c.expiry_hours, c.contracts, leg_spread);
-                    if (!call_r.ok) {
-                        res = call_r;
-                    } else {
-                        const TradeResult put_r = portfolio_.buy_option(
-                            market_, tid, OptionKind::Put, strike, c.expiry_hours, c.contracts, leg_spread);
-                        if (!put_r.ok) {
-                            (void)portfolio_.close_option(market_, call_r.position_id, 0, 0.0);
-                            res.ok = false;
-                            res.error = "Insufficient funds for both straddle legs: " + put_r.error;
-                        } else {
-                            res.ok = true;
-                            res.position_id = call_r.position_id;
-                            res.filled_quantity = call_r.filled_quantity;
-                            res.fill_price = std::round((call_r.fill_price + put_r.fill_price) * 100.0) / 100.0;
-                            res.cash_delta = std::round((call_r.cash_delta + put_r.cash_delta) * 100.0) / 100.0;
-                            res.client_order_id = c.client_order_id;
-                            insider_.record_player_open(
-                                market_.game_minutes(), real_clock_sec_, tid, true,
-                                OptionKind::Call, strike, c.expiry_hours, call_r.filled_quantity,
-                                std::abs(call_r.cash_delta), OptionSide::Long, call_r.position_id);
-                            insider_.record_player_open(
-                                market_.game_minutes(), real_clock_sec_, tid, true,
-                                OptionKind::Put, strike, c.expiry_hours, put_r.filled_quantity,
-                                std::abs(put_r.cash_delta), OptionSide::Long, put_r.position_id);
-                            char msg[192];
-                            std::snprintf(msg, sizeof(msg),
-                                          "Opened %dx $%s $%.0f Straddle (%.0fH) — $%.0f",
-                                          call_r.filled_quantity, c.symbol.c_str(), strike,
-                                          c.expiry_hours, std::abs(res.cash_delta));
-                            insider_.push_hud_alert(FeedCategory::TradeFill, c.symbol, msg, real_clock_sec_);
-                            dirty_save_ = true;
-                        }
+                    const auto legs = portfolio_.buy_straddle(
+                        market_, tid, strike, c.expiry_hours, c.contracts, leg_spread);
+                    res = legs.combined;
+                    if (res.ok) {
+                        const auto& call_r = legs.call;
+                        const auto& put_r = legs.put;
+                        insider_.record_player_open(
+                            market_.game_minutes(), real_clock_sec_, tid, true,
+                            OptionKind::Call, strike, c.expiry_hours, call_r.filled_quantity,
+                            std::abs(call_r.cash_delta), OptionSide::Long, call_r.position_id);
+                        insider_.record_player_open(
+                            market_.game_minutes(), real_clock_sec_, tid, true,
+                            OptionKind::Put, strike, c.expiry_hours, put_r.filled_quantity,
+                            std::abs(put_r.cash_delta), OptionSide::Long, put_r.position_id);
+                        char msg[192];
+                        std::snprintf(msg, sizeof(msg),
+                                      "Opened %dx $%s $%.0f Straddle (%.0fH) — $%.0f",
+                                      call_r.filled_quantity, c.symbol.c_str(), strike,
+                                      c.expiry_hours, std::abs(res.cash_delta));
+                        insider_.push_hud_alert(FeedCategory::TradeFill, c.symbol, msg, real_clock_sec_);
+                        dirty_save_ = true;
                     }
                 }
+                res.client_order_id = c.client_order_id;
             } else if constexpr (std::is_same_v<T, CmdRetainFibCounsel>) {
                 if (insider_.fib_heat() < 1.0) {
                     res.ok = false;
                     res.error = "Your FIB ledger is already clean";
                 } else {
-                    const double avail = std::max(0.0, portfolio_.cash_available());
-                    const double fee = round2(std::clamp(avail * 0.05, 1500.0, 15000.0));
-                    const double paid = portfolio_.apply_fib_disgorgement_fine(fee, nullptr);
-                    if (paid >= 100.0) {
+                    const double paid = portfolio_.pay_fib_counsel(&res.error);
+                    if (paid > 0.0) {
                         (void)insider_.reduce_heat_from_settlement(
                             30.0, real_clock_sec_,
                             "Compliance counsel retained — FIB Heat scrubbed by -30%.");
                         res.ok = true;
                         res.cash_delta = -paid;
                         dirty_save_ = true;
-                    } else {
-                        res.ok = false;
-                        res.error = "Need at least $1,500 BuckMe cash to retain counsel";
                     }
                 }
             } else if constexpr (std::is_same_v<T, CmdStartFibCoolingOff>) {
@@ -1281,11 +1257,18 @@ bool HoodwinkEngine::tick(double elapsed_real_seconds, const WorldObservation* w
 
             // Chronological stepping on sleep/time-skips so option expirations settle at exact expiry bars.
             auto process_resting_and_dividends = [&]() {
+                const auto order_count = portfolio_.pending_orders().size();
                 const auto triggered = portfolio_.process_pending_orders(
                     market_, insider_.current_extra_spread_pct());
+                if (portfolio_.pending_orders().size() != order_count)
+                    dirty_save_ = true;
                 for (const auto& exec : triggered) {
-                    if (!exec.result.ok)
+                    if (!exec.result.ok) {
+                        insider_.push_hud_alert(FeedCategory::Market, exec.order.symbol,
+                            std::string(pending_order_kind_str(exec.order.kind)) + " on $" +
+                            exec.order.symbol + " canceled: " + exec.result.error, real_clock_sec_);
                         continue;
+                    }
                     if (exec.order.kind == PendingOrderKind::PriceAlertAbove ||
                         exec.order.kind == PendingOrderKind::PriceAlertBelow) {
                         char msg[192];
@@ -1299,8 +1282,13 @@ bool HoodwinkEngine::tick(double elapsed_real_seconds, const WorldObservation* w
                         dirty_save_ = true;
                         continue;
                     }
-                    if (exec.order.kind == PendingOrderKind::OptionTakeProfit ||
-                        exec.order.kind == PendingOrderKind::OptionStopLoss) {
+                    if (exec.order.kind == PendingOrderKind::ShareLimitBuy) {
+                        insider_.record_player_open(
+                            market_.game_minutes(), real_clock_sec_, exec.order.ticker, false,
+                            OptionKind::Call, 0.0, 0.0, exec.result.filled_quantity,
+                            std::abs(exec.result.cash_delta), OptionSide::Long, 0);
+                    } else if (exec.order.kind == PendingOrderKind::OptionTakeProfit ||
+                               exec.order.kind == PendingOrderKind::OptionStopLoss) {
                         insider_.mark_position_closed(exec.order.option_position_id);
                     } else if (exec.order.kind == PendingOrderKind::ShareTakeProfit ||
                                exec.order.kind == PendingOrderKind::ShareStopLoss) {
@@ -1444,7 +1432,8 @@ bool HoodwinkEngine::tick(double elapsed_real_seconds, const WorldObservation* w
 
 void HoodwinkEngine::publish_snapshot_locked()
 {
-    const uint64_t next_rev = revision_.fetch_add(1, std::memory_order_acq_rel) + 1;
+    // Writers hold engine_mutex_. Advertise the revision only after its snapshot is ready.
+    const uint64_t next_rev = revision_.load(std::memory_order_relaxed) + 1;
     std::vector<UiTradeReceipt> receipts(recent_receipts_.begin(), recent_receipts_.end());
     const double cool_rem = std::max(0.0, fib_cooling_until_game_min_ - market_.game_minutes());
     auto snap = build_ui_snapshot(
@@ -1454,6 +1443,7 @@ void HoodwinkEngine::publish_snapshot_locked()
         &world_detector_, cool_rem, &last_player_pos_);
     std::lock_guard<std::mutex> slock(snap_mutex_);
     published_snapshot_ = std::move(snap);
+    revision_.store(next_rev, std::memory_order_release);
 }
 
 std::shared_ptr<const UiSnapshot> HoodwinkEngine::snapshot() const

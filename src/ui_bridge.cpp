@@ -104,9 +104,6 @@ std::shared_ptr<const UiSnapshot> build_ui_snapshot(
 
     snap->cash_available = portfolio.cash_available();
     snap->locked_collateral_usd = portfolio.locked_collateral_usd();
-    snap->shares_value = portfolio.shares_market_value(market);
-    snap->options_value = portfolio.options_market_value(market, extra_spread);
-    snap->total_equity = portfolio.total_equity(market, extra_spread);
     snap->realized_pnl = portfolio.realized_pnl_total();
     snap->pending_credit_usd = portfolio.pending_credit_usd();
     snap->phase2_writing_enabled = market.config().options.enable_phase2_writing;
@@ -253,12 +250,14 @@ std::shared_ptr<const UiSnapshot> build_ui_snapshot(
 
     // Share positions
     double total_unrealized = 0.0;
+    snap->share_positions.reserve(portfolio.share_positions().size());
     for (const auto& sp : portfolio.share_positions()) {
         const auto* st = market.state(sp.ticker);
         const double px = st ? st->price : sp.avg_cost;
         const double mval = round2(px * static_cast<double>(sp.quantity));
         const double cbasis = round2(sp.avg_cost * static_cast<double>(sp.quantity));
         const double upnl = round2(mval - cbasis);
+        snap->shares_value += px * static_cast<double>(sp.quantity);
         total_unrealized += upnl;
 
         UiSharePositionView v;
@@ -267,7 +266,7 @@ std::shared_ptr<const UiSnapshot> build_ui_snapshot(
         v.quantity = sp.quantity;
         v.locked_for_calls = sp.locked_for_calls;
         v.unlocked_quantity = std::max(0, sp.quantity - sp.locked_for_calls);
-        v.max_covered_calls = portfolio.max_covered_call_contracts(sp.ticker);
+        v.max_covered_calls = v.unlocked_quantity / std::max(1, market.config().options.contract_multiplier);
         v.avg_cost = sp.avg_cost;
         v.current_price = px;
         v.market_value = mval;
@@ -277,8 +276,10 @@ std::shared_ptr<const UiSnapshot> build_ui_snapshot(
     }
 
     // Option positions
+    snap->option_positions.reserve(portfolio.option_positions().size());
     for (const auto& op : portfolio.option_positions()) {
         const PositionValuation val = portfolio.value_option(op, market, extra_spread);
+        snap->options_value += val.market_value;
         total_unrealized += val.unrealized_pnl;
 
         const auto* st = market.state(op.ticker);
@@ -327,6 +328,11 @@ std::shared_ptr<const UiSnapshot> build_ui_snapshot(
         v.greeks = val.live_quote.greeks;
         snap->option_positions.push_back(std::move(v));
     }
+    // Reuse the exact valuations shown in the rows, including short liabilities.
+    snap->shares_value = round2(snap->shares_value);
+    snap->options_value = round2(snap->options_value);
+    snap->total_equity = round2(snap->cash_available + snap->locked_collateral_usd +
+                                snap->pending_credit_usd + snap->shares_value + snap->options_value);
     snap->unrealized_pnl = round2(total_unrealized);
 
     // Compute portfolio-level Greeks, buying-power utilization, and trade performance attribution.
@@ -354,6 +360,8 @@ std::shared_ptr<const UiSnapshot> build_ui_snapshot(
         double gross_win = 0.0;
         double gross_loss = 0.0;
         for (const auto& h : portfolio.trade_history()) {
+            if (an.total_closed_trades == 0)
+                an.best_trade_pnl = an.worst_trade_pnl = h.realized_pnl;
             ++an.total_closed_trades;
             if (h.realized_pnl > 0.0) {
                 ++an.winning_trades;
@@ -749,6 +757,56 @@ JsonValue snapshot_to_json(const UiSnapshot& snap)
     root["recent_receipts"] = JsonValue(std::move(rcpt_arr));
 
     return JsonValue(std::move(root));
+}
+
+std::string snapshot_event_payload(const UiSnapshot& snap, size_t byte_limit)
+{
+    auto json = snapshot_to_json(snap);
+    auto payload = json.dump(false, 0);
+    if (payload.size() < byte_limit)
+        return payload;
+
+    // Reduce the JSON tree only. A UiSnapshot copy would also clone every candle.
+    auto& root = *json.mutable_object();
+    root["snapshot_detail"] = "compact";
+    for (const char* key : {"feed", "recent_alerts", "recent_receipts", "trade_history", "upcoming_catalysts"}) {
+        auto& rows = *root.at(key).mutable_array();
+        if (rows.size() > 6)
+            rows.resize(6);
+    }
+    auto& quotes = *root.at("tickers").mutable_array();
+    quotes.clear();
+    for (const auto& ticker : snap.tickers) {
+        quotes.emplace_back(JsonValue::Object{
+            {"symbol", ticker.symbol}, {"name", ticker.name}, {"sector", ticker.sector},
+            {"price", ticker.price}, {"change_pct", ticker.change_pct}, {"iv", ticker.current_iv},
+            {"watchlisted", ticker.watchlisted}, {"disrupted", ticker.is_disrupted}});
+    }
+    payload = json.dump(false, 0);
+    if (payload.size() < byte_limit)
+        return payload;
+
+    // Prioritize complete holdings and orders over market data. Never send partial positions.
+    for (const char* key : {"tickers", "feed", "recent_alerts", "trade_history", "recent_receipts",
+                            "equity_curve", "upcoming_catalysts"})
+        root.erase(key);
+    root["snapshot_detail"] = "portfolio";
+    payload = json.dump(false, 0);
+    if (payload.size() < byte_limit)
+        return payload;
+
+    JsonValue summary(JsonValue::Object{
+        {"snapshot_detail", "summary"}, {"revision", snap.revision}, {"game_minutes", snap.game_minutes},
+        {"total_equity", snap.total_equity}, {"cash_available", snap.cash_available},
+        {"unrealized_pnl", snap.unrealized_pnl}, {"realized_pnl", snap.realized_pnl},
+        {"pending_credit_usd", snap.pending_credit_usd}, {"fib_heat", snap.fib_heat},
+        {"share_position_count", static_cast<uint64_t>(snap.share_positions.size())},
+        {"option_position_count", static_cast<uint64_t>(snap.option_positions.size())},
+        {"pending_order_count", static_cast<uint64_t>(snap.pending_orders.size())}});
+    payload = summary.dump(false, 0);
+    if (payload.size() >= byte_limit)
+        return {};
+    return payload;
 }
 
 JsonValue option_chain_to_json(const UiOptionChainView& chain)

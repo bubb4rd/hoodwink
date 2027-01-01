@@ -303,6 +303,22 @@ int main()
     check(overlay.phone_screen() == PhoneScreen::SharesTicket && overlay.focus_index() == 2,
           "SharesTicket Accept on qty chips advances cleanly to Confirm without accidental purchase");
 
+    const double before_limit = bank.get_balance();
+    overlay.set_share_quantity(3);
+    overlay.on_nav_action(UiNavAction::PageDown, false);
+    overlay.render(draw, engine, &idle_input);
+    overlay.on_nav_action(UiNavAction::Accept, false);
+    overlay.render(draw, engine, &idle_input);
+    const auto limit_result = engine.drain_commands();
+    const auto& orders = engine.portfolio().pending_orders();
+    check(limit_result.size() == 1 && limit_result.front().ok && orders.size() == 1 &&
+              orders.front().kind == PendingOrderKind::ShareLimitBuy && orders.front().quantity == 3 &&
+              orders.front().symbol == "RON" && bank.get_balance() == before_limit &&
+              overlay.phone_screen() == PhoneScreen::Portfolio,
+          "Confirm on the phone limit ticket queues a resting order without a market purchase");
+    if (!orders.empty())
+        engine.execute_command(CmdCancelPendingOrder{orders.front().id});
+
     // Home focus never wanders past visible items!
     overlay.set_phone_screen(PhoneScreen::Home);
     overlay.render(draw, engine, &idle_input);
@@ -651,6 +667,32 @@ int main()
             engine.tick(0.05);
             const auto place_wps = engine.drain_waypoint_requests();
             check(!place_wps.empty(), "Gamepad A in Phone Places enqueues exact target waypoint");
+
+            // Gamepad X on a focused place opens that place's stock for shares/options trading,
+            // and Options -> Back -> Back returns cleanly all the way to Markets (Places)!
+            const std::string routed_sym = place_wps.front().symbol;
+            overlay.on_nav_action(UiNavAction::Alt, false); // X opens TickerDetail for focused place
+            overlay.render(tgt_draw, engine, &idle_input);
+            check(overlay.phone_screen() == PhoneScreen::TickerDetail &&
+                      overlay.selected_symbol() == routed_sym &&
+                      !overlay.phone_targets_sheet_open(),
+                  "Gamepad X in Phone Places opens focused place's stock TickerDetail cleanly");
+
+            overlay.on_nav_action(UiNavAction::Accept, false); // A opens OptionsChain (focus_idx 0 = Trade options)
+            overlay.render(tgt_draw, engine, &idle_input);
+            check(overlay.phone_screen() == PhoneScreen::OptionsChain &&
+                      overlay.selected_symbol() == routed_sym,
+                  "Gamepad A from Places -> TickerDetail opens OptionsChain for that stock");
+
+            overlay.on_nav_action(UiNavAction::Back, false); // B returns OptionsChain -> TickerDetail
+            overlay.render(tgt_draw, engine, &idle_input);
+            check(overlay.phone_screen() == PhoneScreen::TickerDetail,
+                  "Gamepad B from OptionsChain returns to TickerDetail");
+
+            overlay.on_nav_action(UiNavAction::Back, false); // B returns TickerDetail -> Markets (still Places)
+            overlay.render(tgt_draw, engine, &idle_input);
+            check(overlay.phone_screen() == PhoneScreen::Markets && overlay.phone_markets_places_mode(),
+                  "Gamepad B from TickerDetail returns to Markets in Places mode without trapping");
 
             overlay.on_nav_action(UiNavAction::Back, false); // B returns Places -> Stocks
             overlay.render(tgt_draw, engine, &idle_input);

@@ -18,6 +18,38 @@ void expect(bool cond, const char* msg)
     }
 }
 
+void test_snapshot_event_budget()
+{
+    using namespace hoodwink;
+    OfflineBankAdapter bank(50000.0);
+    HoodwinkEngine eng;
+    eng.initialize(std::filesystem::path(HOODWINK_SOURCE_DIR) / "config", {}, &bank);
+    eng.execute_command(CmdBuyShares{"RON", 200});
+    eng.execute_command(CmdSellCoveredCall{"RON", 52.0, 24.0, 1});
+    const auto snap = eng.snapshot();
+    expect(snap->revision == eng.snapshot_revision() && snap->options_value < 0.0 &&
+               snap->total_equity == eng.portfolio().total_equity(eng.market(), snap->active_extra_spread_pct),
+           "published equity includes covered call liability and matches the portfolio");
+
+    const auto full = snapshot_to_json(*snap).dump(false, 0);
+    expect(snapshot_event_payload(*snap, full.size() + 1) == full, "full snapshot fits with one byte to spare");
+    const auto compact = JsonValue::parse(snapshot_event_payload(*snap, 32768));
+    expect(compact && compact->get_string("snapshot_detail") == "compact" && compact->find("tickers") &&
+               compact->find("tickers")->as_array().size() == snap->tickers.size(),
+           "compact snapshot keeps every ticker in the shipped catalog");
+    const auto holdings = JsonValue::parse(snapshot_event_payload(*snap, 4096));
+    expect(holdings && holdings->get_string("snapshot_detail") == "portfolio" &&
+               holdings->find("option_positions") && holdings->find("option_positions")->as_array().size() == 1 &&
+               holdings->find("share_positions") && holdings->find("share_positions")->as_array().size() == 1,
+           "small payload prioritizes complete holdings");
+    const auto summary = JsonValue::parse(snapshot_event_payload(*snap, 512));
+    expect(summary && summary->get_string("snapshot_detail") == "summary" &&
+               summary->get_int32("option_position_count", 0) == 1 && !summary->find("option_positions") &&
+               std::abs(summary->get_number("total_equity", 0.0) - snap->total_equity) < 0.01,
+           "summary reports equity and counts without implying holdings were closed");
+    expect(snapshot_event_payload(*snap, 1).empty(), "impossible payload budget never produces broken JSON");
+}
+
 void test_save_reload_and_ui_json_bridge()
 {
     const auto cfg_dir = std::filesystem::path(HOODWINK_SOURCE_DIR) / "config";
@@ -93,6 +125,7 @@ void test_save_reload_and_ui_json_bridge()
 int main()
 {
     test_save_reload_and_ui_json_bridge();
+    test_snapshot_event_budget();
     if (g_failures > 0) {
         std::fprintf(stderr, "persistence_ui_tests: %d failure(s)\n", g_failures);
         return EXIT_FAILURE;

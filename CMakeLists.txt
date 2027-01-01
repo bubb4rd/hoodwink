@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Hoodwink VERSION 0.1.0 LANGUAGES CXX)
+project(Hoodwink VERSION 0.1.1 LANGUAGES CXX)
 
 set(VISE_SDK_INCLUDE_DIR "" CACHE PATH
     "Optional path to external VISE sdk/include (defaults to vendored third_party/vise/include)")
@@ -120,6 +120,7 @@ install(FILES config/hoodwink.json config/market_catalog.json
               config/world_catalysts.json config/event_thumbnails.json
         DESTINATION plugins/hoodwink/config)
 install(FILES scripts/hoodwink_phone.luau DESTINATION scripts)
+install(FILES LICENSE DESTINATION plugins/hoodwink)
 install(FILES third_party/vise/LICENSE DESTINATION third_party/vise)
 
 function(hoodwink_apply_warnings tgt)
@@ -205,6 +206,8 @@ if(BUILD_TESTING)
         add_executable(plugin_abi_smoke_tests tests/plugin_abi_smoke_tests.cpp)
         target_link_libraries(plugin_abi_smoke_tests PRIVATE vise::sdk_cpp)
         target_compile_features(plugin_abi_smoke_tests PRIVATE cxx_std_20)
+        target_compile_definitions(plugin_abi_smoke_tests PRIVATE
+            HOODWINK_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
         hoodwink_apply_warnings(plugin_abi_smoke_tests)
         add_dependencies(plugin_abi_smoke_tests hoodwink)
         add_test(NAME plugin_abi_smoke_tests

@@ -542,17 +542,17 @@ void test_gang_hideout_shootouts_pileups_and_engine_upgrades()
         expect(gang_px1 != gang_px0, "GANG ETF reacts live to Port Gellhorn gang hideout raid");
     }
 
-    // 2) Mapped gang_turf POI (Ambrosia Copperheads): 2 armed kills suffice -> $BIKR
+    // 2) Mapped gang_turf POI (Hog Stars Garage - Ambrosia): 2 armed kills suffice -> $BIKR
     {
         hoodwink::WorldEventDetector det;
         det.initialize(bundle.config, bundle.market, bundle.catalysts);
         hoodwink::WorldObservation obs{};
         obs.game_ready = true;
         obs.real_seconds = 1.0;
-        obs.player_pos = {-2840.0f, 3890.0f, 21.0f}; // Copperheads Clubhouse
+        obs.player_pos = {-2761.0f, 4040.0f, 24.0f}; // Hog Stars Garage - Ambrosia
         obs.nearby_peds = {
-            {9101, {-2835.0f, 3892.0f, 21.0f}, 100, false, true, true},
-            {9102, {-2832.0f, 3894.0f, 21.0f}, 100, false, true, false},
+            {9101, {-2756.0f, 4042.0f, 24.0f}, 100, false, true, true},
+            {9102, {-2753.0f, 4044.0f, 24.0f}, 100, false, true, false},
         };
         det.process(obs);
 
@@ -564,7 +564,7 @@ void test_gang_hideout_shootouts_pileups_and_engine_upgrades()
         expect(hits.size() == 1 && hits[0].ticker == bikr_id &&
                    hits[0].kind == hoodwink::CatalystKind::Shootout &&
                    hits[0].secondary_ticker == ammu_id,
-               "2 armed kills at Ambrosia Copperheads Clubhouse emit $BIKR Shootout + $AMMU lift");
+               "2 armed kills at Hog Stars Garage - Ambrosia emit $BIKR Shootout + $AMMU lift");
     }
 
     // 3) Corporate facility shootout (guns only at Y Hotel Vice Beach -> $YHT + $GRP)
