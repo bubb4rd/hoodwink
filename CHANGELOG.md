@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
+### Fixed
+- Phone confirmation respects the selected order type. Share limit buys now check the fill price after slippage and spread. Resting fills count toward insider activity, and failed executions report cancellations.
+- FIB counsel requires the full fee through both the desk and SMS. A stale reply cannot charge a clean ledger.
+- Large VISE snapshots now reduce detail to fit the event limit. Consumers should check `snapshot_detail` before reading optional arrays.
+- Fixed phone navigation back to Places, trigger paging, duplicate keyboard input and controller detection with virtual pads.
+- Include the Hoodwink MIT license alongside the VISE notice in public installs.
+
+### Changed
+- Updated gang turf locations for BIKR, YAYO, GATR and GELL, bringing the map to 137 locations.
+
 ## [0.1.0] - 2026-12-31
 
 ### Added

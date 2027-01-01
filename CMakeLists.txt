@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Hoodwink VERSION 0.1.0 LANGUAGES CXX)
+project(Hoodwink VERSION 0.1.1 LANGUAGES CXX)
 
 set(VISE_SDK_INCLUDE_DIR "" CACHE PATH
     "Optional path to external VISE sdk/include (defaults to vendored third_party/vise/include)")
@@ -120,6 +120,7 @@ install(FILES config/hoodwink.json config/market_catalog.json
               config/world_catalysts.json config/event_thumbnails.json
         DESTINATION plugins/hoodwink/config)
 install(FILES scripts/hoodwink_phone.luau DESTINATION scripts)
+install(FILES LICENSE DESTINATION plugins/hoodwink)
 install(FILES third_party/vise/LICENSE DESTINATION third_party/vise)
 
 function(hoodwink_apply_warnings tgt)

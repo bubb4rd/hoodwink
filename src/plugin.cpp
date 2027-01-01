@@ -7,7 +7,7 @@
 #include <vise.hpp>
 
 #ifndef HOODWINK_VERSION
-#define HOODWINK_VERSION "0.1.0"
+#define HOODWINK_VERSION "0.1.1"
 #endif
 
 #ifdef _WIN32

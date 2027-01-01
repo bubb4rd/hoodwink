@@ -108,7 +108,7 @@ Hoodwink targets **GTA VI `1.0.2.1`** on Windows x64 in offline story mode. Othe
 ## Installation
 
 1. Close the game and back up your story save. Hoodwink can change in-game balances. For updates, also back up `plugins/hoodwink/data/` and `plugins/hoodwink/config/`.
-2. [Build and stage Hoodwink](#for-developers). Enable VISE with native plugin and Luau support. Copy the **contents** of `build/stage/` into the runner root, keeping the directory structure and VISE notice. Avoid loading a second copy through a package manager.
+2. Download the Windows ZIP from [Releases](https://github.com/bubb4rd/hoodwink/releases/latest) and verify its SHA-256 against `SHA256SUMS.txt`, or [build and stage Hoodwink](#for-developers). Enable VISE with native plugin and Luau support. Copy the **contents** of the ZIP or `build/stage/` into the runner root, keeping the directory structure and licenses. Avoid loading a second copy through a package manager.
 3. Verify `plugins/hoodwink.asi`, `plugins/hoodwink/config/hoodwink.json` and `scripts/hoodwink_phone.luau` under that root. Put local overrides in `plugins/hoodwink/config/hoodwink.user.json` so updates can replace the defaults.
 4. In offline story mode, press **F6** for the phone or **F7** for the desk. If neither opens, check the runner log for plugin loading errors and confirm the paths above.
 
@@ -140,7 +140,10 @@ Works with **DualSense, DualShock, Xbox controllers**, and **Keyboard & Mouse**.
 | **Back / Close** | `B` / `Circle` | `Esc` / `Backspace` |
 | **Switch Tabs** | `LB` / `RB` *(L1 / R1)* | `Q` / `E` or `Tab` |
 | **Quick Action** *(Preview / Cycle Expiry)* | `X` / `Square` | `Space` |
+| **Phone share buy type** *(Market / Limit -5%)* | `LT` / `RT` or `L2` / `R2` | `Page Up` / `Page Down` or click the order type |
 | **Test Lab** *(when debug hotkeys enabled)* | N/A | `F8` |
+
+On the phone, **Limit -5%** sets the maximum price per share when you confirm. The order waits until the price including slippage and FIB spread is at or below that limit. Cash stays available until the order fills. If you spend it first, the order can be canceled for insufficient funds.
 
 ---
 
@@ -188,6 +191,8 @@ Hoodwink separates simulation from rendering through a thread-safe **Engine / UI
   1. **Zero-copy in-process C++ API** (best for 120fps DX12 `vise_draw_api_v1` UIs): Resolve `hoodwink_get_engine()` from `hoodwink.asi` (or link `hoodwink_core`), call `engine->snapshot()`, `engine->option_chain(...)`, and `engine->enqueue_command(...)`.
   2. **VISE ABI 1.3 Event Bus** (works from a separate `.asi` or `.luau` script): Emit `hoodwink:cmd` (`buy_option`, `sell_covered_call`, `sell_cash_secured_put`, etc.), `hoodwink:req_snapshot`, `hoodwink:req_chain`, and listen to `hoodwink:snapshot`, `hoodwink:chain`, and `hoodwink:trade_result`.
   3. **Atomic JSON Snapshot File:** Enable `settlement.export_ui_snapshot_json` in `config/hoodwink.json` to write `data/hoodwink_snapshot.json` atomically.
+
+VISE limits individual events to 32 KiB. Check `snapshot_detail` on `hoodwink:snapshot` before replacing cached data. An absent field means the full JSON payload fit. The `compact` form keeps all quotes with fewer fields and shorter histories. The `portfolio` form keeps positions and orders while omitting quotes and histories. The `summary` form reports balances, P&L, heat and position and order counts. Treat omitted data as unknown. The C++ snapshot and JSON file remain independent of the event size limit.
 
 </details>
 
